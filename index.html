@@ -51,7 +51,8 @@ new MutationObserver(()=>tr($('#v'))).observe($('#v'),{childList:true,subtree:tr
 function renderChrome(){document.documentElement.lang=lang==='ne'?'ne':'en';
  $('#top').innerHTML=`<button id="lg">${lang==='ne'?'English':'नेपाली'}</button>`;
  $('#nav').innerHTML=tabs.map(t=>`<button data-t="${t[0]}"><i>${t[1]}</i>${t[2]}</button>`).join('');
- $('#ft').textContent='© 2026 Kart Production';tr($('#nav'));tr($('#ft'));
+ const Y0=2026,Y1=new Date().getFullYear(),CY=Y1>Y0?Y0+'-'+Y1:''+Y0;
+ $('#ft').textContent=lang==='ne'?`© ${CY} Kalm, Kart Production को एप। सर्वाधिकार सुरक्षित।`.replace(/[0-9]/g,d=>DG[d]):`© ${CY} Kalm, a Kart Production app. All rights reserved.`;tr($('#nav'));
  $('#lg').onclick=()=>{lang=lang==='ne'?'en':'ne';SV('lang',lang);renderChrome();go(tab)};
  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab))}
 renderChrome();
