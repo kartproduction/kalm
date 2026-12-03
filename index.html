@@ -32,6 +32,9 @@ input[type=range]{width:100%;accent-color:var(--ac)}
 <nav id="nav"></nav></div>
 <script>
 const $=s=>document.querySelector(s),LS=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},SV=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const APK='https://github.com/kartproduction/kalm/releases/latest/download/Kalm.apk';let dip=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();dip=e;if(tab==='home')views.home()});
+const inApp=()=>window.Capacitor||location.hostname==='localhost'||matchMedia('(display-mode: standalone)').matches;
 const tabs=[['home','🏠','Home'],['breathe','🌬️','Breathe'],['meditate','🧘','Meditate'],['sleep','🌙','Sleep']];
 let tab='home',stopper=null;
 $('#nav').innerHTML=tabs.map(t=>`<button data-t="${t[0]}"><i>${t[1]}</i>${t[2]}</button>`).join('');
@@ -64,7 +67,9 @@ home(){const h=new Date().getHours(),g=h<5?'Sleep well':h<12?'Good morning':h<18
  <div class="card center"><p>How are you feeling?</p>${['😔','😕','😐','🙂','😊'].map((e,i)=>`<button class="mood" data-m="${i}" style="${m&&m.d===new Date().toDateString()&&m.v==i?'background:var(--card);border-radius:50%':''}">${e}</button>`).join('')}</div>
  <div class="card"><p>Today's thought</p><div style="font-size:19px;margin-top:6px">“${QUOTES[new Date().getDate()%QUOTES.length]}”</div></div>
  <div class="grid"><button class="tile" data-g="breathe">🌬️<b>Breathe</b><span>Guided breathing</span></button><button class="tile" data-g="meditate">🧘<b>Meditate</b><span>3–20 min sessions</span></button><button class="tile" data-g="sleep">🌙<b>Sleep</b><span>Soothing sounds</span></button><div class="tile">🔥<b>${streak()} day streak</b><span>${s.sessions} sessions · ${s.minutes} min</span></div></div>
+ ${inApp()?'':`<div class="card center" style="margin-top:12px"><b>Get Kalm on your phone</b><p>Works offline, no internet needed.</p><a class="main-btn" href="${APK}" download style="display:inline-block;text-decoration:none">⬇ Download Android APK</a>${dip?'<br><button class="chip" id="inst" style="margin-top:14px">Install web app</button>':''}</div>`}
  <p class="center" style="margin-top:20px;font-size:12px">Works fully offline ✓</p>`;
+ const ib=$('#inst');if(ib)ib.onclick=()=>{dip.prompt();dip=null};
  document.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>go(b.dataset.g));
  document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{SV('mood',{v:+b.dataset.m,d:new Date().toDateString()});views.home()})},
 breathe(){const P={'Calm 5·5':[['Breathe in',5,1],['Breathe out',5,.55]],'Box 4·4·4·4':[['Breathe in',4,1],['Hold',4,1],['Breathe out',4,.55],['Hold',4,.55]],'Relax 4·7·8':[['Breathe in',4,1],['Hold',7,1],['Breathe out',8,.55]]};let sel='Calm 5·5',run=false,t,t0;
