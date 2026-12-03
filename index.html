@@ -27,9 +27,9 @@ nav button{flex:1;background:none;padding:8px 0;font-size:12px;color:var(--mut)}
 #orbT{font-size:26px;font-weight:300;min-height:36px}
 .big{font-size:56px;font-weight:200;margin:30px 0 4px}
 input[type=range]{width:100%;accent-color:var(--ac)}
+#top{display:flex;justify-content:flex-end;padding:10px 16px 0}#top button{background:var(--card);border-radius:20px;padding:6px 14px;font-size:13px}footer{text-align:center;font-size:12px;color:var(--mut);padding:6px 0 8px}
 .hide{display:none}.mood{font-size:30px;background:none;padding:6px}
-</style></head><body><div id="app"><main id="v"></main>
-<nav id="nav"></nav></div>
+</style></head><body><div id="app"><div id="top"></div><main id="v"></main><footer id="ft"></footer><nav id="nav"></nav></div>
 <script>
 const $=s=>document.querySelector(s),LS=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},SV=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const APK='https://github.com/kartproduction/kalm/releases/latest/download/Kalm.apk';let dip=null;
@@ -37,7 +37,24 @@ addEventListener('beforeinstallprompt',e=>{e.preventDefault();dip=e;if(tab==='ho
 const inApp=()=>window.Capacitor||location.hostname==='localhost'||matchMedia('(display-mode: standalone)').matches;
 const tabs=[['home','🏠','Home'],['breathe','🌬️','Breathe'],['meditate','🧘','Meditate'],['sleep','🌙','Sleep']];
 let tab='home',stopper=null;
-$('#nav').innerHTML=tabs.map(t=>`<button data-t="${t[0]}"><i>${t[1]}</i>${t[2]}</button>`).join('');
+/* ---------- language (English / नेपाली) ---------- */
+let lang=LS('lang','en');
+const NE={"Good morning":"शुभ प्रभात","Good afternoon":"शुभ दिन","Good evening":"शुभ साँझ","Sleep well":"राम्रोसँग सुत्नुहोस्","Take a moment for yourself.":"आफ्नै लागि केही क्षण निकाल्नुहोस्।","How are you feeling?":"तपाईंलाई कस्तो महसुस भइरहेको छ?","Today's thought":"आजको विचार","Home":"गृहपृष्ठ","Breathe":"श्वास","Meditate":"ध्यान","Sleep":"निद्रा","Guided breathing":"निर्देशित श्वासप्रश्वास","3–20 min sessions":"३–२० मिनेट सत्र","Soothing sounds":"शान्त आवाजहरू","Get Kalm on your phone":"आफ्नो फोनमा Kalm लिनुहोस्","Works offline, no internet needed.":"अफलाइन चल्छ, इन्टरनेट चाहिँदैन।","⬇ Download Android APK":"⬇ एन्ड्रोइड APK डाउनलोड गर्नुहोस्","Install web app":"वेब एप इन्स्टल गर्नुहोस्","Works fully offline ✓":"पूर्ण रूपमा अफलाइन चल्छ ✓","Follow the circle. Choose a rhythm.":"वृत्तलाई पछ्याउनुहोस्। एउटा लय छान्नुहोस्।","Ready?":"तयार?","Begin":"सुरु गर्नुहोस्","End":"अन्त्य","Well done":"धेरै राम्रो","Breathe in":"सास भित्र लिनुहोस्","Breathe out":"सास बाहिर छोड्नुहोस्","Hold":"रोक्नुहोस्","Calm 5·5":"शान्त 5·5","Box 4·4·4·4":"बक्स 4·4·4·4","Relax 4·7·8":"आराम 4·7·8","A quiet guided sit with optional ambient sound.":"वैकल्पिक पृष्ठभूमि ध्वनिसहितको शान्त निर्देशित ध्यान।","Background sound":"पृष्ठभूमि ध्वनि","Start":"सुरु गर्नुहोस्","End session":"सत्र अन्त्य गर्नुहोस्","🌧️ Rain":"🌧️ वर्षा","🌊 Ocean":"🌊 समुद्र","🍃 Wind":"🍃 हावा","🌌 Deep night":"🌌 गहिरो रात","🔇 Off":"🔇 बन्द","Drift off to gentle, looping sounds.":"शान्त, दोहोरिरहने आवाजसँगै निद्रामा जानुहोस्।","Sound":"ध्वनि","Sleep timer":"निद्रा टाइमर","No timer":"टाइमर छैन","© 2026 Kart Production":"© 2026 Kart Production",
+"Breathe in calm, breathe out tension.":"शान्ति भित्र लिनुहोस्, तनाव बाहिर छोड्नुहोस्।","Nothing can dim the light that shines from within.":"भित्रबाट चम्किने उज्यालोलाई कसैले मधुरो पार्न सक्दैन।","You are allowed to rest.":"तपाईंलाई आराम गर्ने अनुमति छ।","This moment is enough.":"यो क्षण नै पर्याप्त छ।","Feelings come and go like clouds; your breath is the anchor.":"भावनाहरू बादल जस्तै आउँछन् र जान्छन्; तपाईंको श्वास नै आधार हो।","Slow down. You are exactly where you need to be.":"ढिलो गर्नुहोस्। तपाईं ठीक त्यहीँ हुनुहुन्छ जहाँ हुनुपर्ने हो।","Peace begins with a single deep breath.":"शान्ति एउटा गहिरो श्वासबाट सुरु हुन्छ।","Be gentle with yourself today.":"आज आफूप्रति कोमल हुनुहोस्।",
+"Settle into a comfortable position. Let your shoulders drop.":"आरामदायी स्थितिमा बस्नुहोस्। काँधलाई खुकुलो छोड्नुहोस्।","Notice your breath, without changing it.":"श्वासलाई नबदली, केवल ध्यान दिनुहोस्।","If your mind wanders, gently return to your breath.":"मन भड्किए, बिस्तारै श्वासमा फर्कनुहोस्।","Soften your jaw, your forehead, your hands.":"बङ्गारा, निधार र हातलाई खुकुलो पार्नुहोस्।","Let each exhale carry away a little tension.":"प्रत्येक निःश्वासले थोरै तनाव बाहिर लैजाओस्।","You are safe. You are here. Nothing to fix.":"तपाईं सुरक्षित हुनुहुन्छ। तपाईं यहीँ हुनुहुन्छ। केही सुधार्नु पर्दैन।","Feel the weight of your body being supported.":"आफ्नो शरीरको भार थामिएको महसुस गर्नुहोस्।","Rest in the quiet between breaths.":"श्वासहरूबीचको शान्तिमा विश्राम गर्नुहोस्।"};
+const DG='०१२३४५६७८९';
+function tx(k){if(lang!=='ne')return k;let q=k.match(/^“(.*)”$/);if(q)return'“'+tx(q[1])+'”';let r=NE[k],m;
+ if(!r){if(m=k.match(/^(\d+) min$/))r=m[1]+' मिनेट';else if(m=k.match(/^(\d+) day streak$/))r=m[1]+' दिनको स्ट्रिक';else if(m=k.match(/^(\d+) sessions · (\d+) min$/))r=m[1]+' सत्र · '+m[2]+' मिनेट';else if(m=k.match(/^Sound fades out in (\d+) min\.$/))r='ध्वनि '+m[1]+' मिनेटमा बन्द हुनेछ।';else r=k}
+ return r.replace(/[0-9]/g,d=>DG[d])}
+function tr(root){if(lang!=='ne')return;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){const o=n.nodeValue,k=o.trim();if(!k)continue;const v=tx(k);if(v!==k)n.nodeValue=o.replace(k,v)}}
+new MutationObserver(()=>tr($('#v'))).observe($('#v'),{childList:true,subtree:true});
+function renderChrome(){document.documentElement.lang=lang==='ne'?'ne':'en';
+ $('#top').innerHTML=`<button id="lg">${lang==='ne'?'English':'नेपाली'}</button>`;
+ $('#nav').innerHTML=tabs.map(t=>`<button data-t="${t[0]}"><i>${t[1]}</i>${t[2]}</button>`).join('');
+ $('#ft').textContent='© 2026 Kart Production';tr($('#nav'));tr($('#ft'));
+ $('#lg').onclick=()=>{lang=lang==='ne'?'en':'ne';SV('lang',lang);renderChrome();go(tab)};
+ document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab))}
+renderChrome();
 $('#nav').onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.t)};
 function go(t){if(stopper)stopper();stopper=null;tab=t;document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));views[t]()}
 /* ---------- audio (generated on-device, no files, no internet) ---------- */
