@@ -1,0 +1,90 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Kalm – Breathe, Meditate, Sleep</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg">
+<meta name="theme-color" content="#16304d">
+<style>
+:root{--bg1:#16304d;--bg2:#2b5876;--card:rgba(255,255,255,.1);--tx:#f2f7fb;--mut:#a9c0d3;--ac:#8fd3c8}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--tx);background:linear-gradient(160deg,var(--bg1),var(--bg2));padding-top:env(safe-area-inset-top)}
+#app{max-width:560px;margin:auto;height:100%;display:flex;flex-direction:column}
+main{flex:1;overflow:auto;padding:22px 20px 12px}
+h1{font-weight:300;font-size:28px;margin:6px 0 4px}h2{font-weight:500;font-size:18px;margin:22px 0 10px}
+p{color:var(--mut);line-height:1.5;margin:4px 0}
+.card{background:var(--card);border-radius:20px;padding:16px;margin-bottom:12px;backdrop-filter:blur(6px)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+button{font:inherit;color:var(--tx);border:0;cursor:pointer}
+.tile{background:var(--card);border-radius:20px;padding:18px 14px;text-align:left;min-height:96px}
+.tile.on,.chip.on{background:var(--ac);color:#0d2a2a}.tile b{display:block;font-size:17px;margin:6px 0 2px;font-weight:500}.tile span{font-size:13px;opacity:.8}
+.chip{background:var(--card);border-radius:30px;padding:9px 16px;margin:0 6px 8px 0}
+.row{display:flex;flex-wrap:wrap}
+nav{display:flex;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:rgba(10,25,42,.55)}
+nav button{flex:1;background:none;padding:8px 0;font-size:12px;color:var(--mut)}nav button.on{color:var(--ac)}nav i{display:block;font-style:normal;font-size:22px}
+.main-btn{background:var(--ac);color:#0d2a2a;border-radius:30px;padding:14px 34px;font-size:17px;margin-top:18px}
+.center{text-align:center}
+#orb{width:200px;height:200px;margin:34px auto 10px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#d6f5ef,var(--ac) 60%,#4aa39a);box-shadow:0 0 70px rgba(143,211,200,.45);transform:scale(.55);display:flex;align-items:center;justify-content:center;color:#0d2a2a;font-size:20px}
+#orbT{font-size:26px;font-weight:300;min-height:36px}
+.big{font-size:56px;font-weight:200;margin:30px 0 4px}
+input[type=range]{width:100%;accent-color:var(--ac)}
+.hide{display:none}.mood{font-size:30px;background:none;padding:6px}
+</style></head><body><div id="app"><main id="v"></main>
+<nav id="nav"></nav></div>
+<script>
+const $=s=>document.querySelector(s),LS=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},SV=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const tabs=[['home','🏠','Home'],['breathe','🌬️','Breathe'],['meditate','🧘','Meditate'],['sleep','🌙','Sleep']];
+let tab='home',stopper=null;
+$('#nav').innerHTML=tabs.map(t=>`<button data-t="${t[0]}"><i>${t[1]}</i>${t[2]}</button>`).join('');
+$('#nav').onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.t)};
+function go(t){if(stopper)stopper();stopper=null;tab=t;document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));views[t]()}
+/* ---------- audio (generated on-device, no files, no internet) ---------- */
+let ac,master,cur=null,vol=.7;
+const ctx=()=>{if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();master=ac.createGain();master.gain.value=vol;master.connect(ac.destination)}if(ac.state==='suspended')ac.resume();return ac};
+function noise(brown){const c=ctx(),n=c.sampleRate*4,b=c.createBuffer(1,n,c.sampleRate),d=b.getChannelData(0);let l=0;for(let i=0;i<n;i++){const w=Math.random()*2-1;if(brown){l=(l+.02*w)/1.02;d[i]=l*3.5}else d[i]=w*.5}const s=c.createBufferSource();s.buffer=b;s.loop=true;return s}
+function lfo(c,rate,depth,param){const o=c.createOscillator(),g=c.createGain();o.frequency.value=rate;g.gain.value=depth;o.connect(g).connect(param);o.start();return o}
+const SOUNDS={
+ rain:['🌧️','Rain',c=>{const s=noise(),f=c.createBiquadFilter(),g=c.createGain();f.type='highpass';f.frequency.value=1000;g.gain.value=.45;s.connect(f).connect(g);return{s,g,x:[]}}],
+ ocean:['🌊','Ocean',c=>{const s=noise(1),g=c.createGain();g.gain.value=.55;s.connect(g);return{s,g,x:[lfo(c,.1,.4,g.gain)]}}],
+ wind:['🍃','Wind',c=>{const s=noise(),f=c.createBiquadFilter(),g=c.createGain();f.type='bandpass';f.Q.value=2;f.frequency.value=500;g.gain.value=.9;s.connect(f).connect(g);return{s,g,x:[lfo(c,.07,300,f.frequency)]}}],
+ night:['🌌','Deep night',c=>{const s=noise(1),f=c.createBiquadFilter(),g=c.createGain();f.type='lowpass';f.frequency.value=400;g.gain.value=.8;s.connect(f).connect(g);return{s,g,x:[]}}]};
+function playSound(k){stopSound();const c=ctx(),n=SOUNDS[k][2](c);n.g.connect(master);n.s.start();cur={k,n}}
+function stopSound(){if(!cur)return;const{s,x}=cur.n;try{s.stop();x.forEach(o=>o.stop())}catch(e){}cur=null}
+function bell(){const c=ctx();[528,792].forEach((f,i)=>{const o=c.createOscillator(),g=c.createGain();o.frequency.value=f;g.gain.setValueAtTime(.0001,c.currentTime);g.gain.exponentialRampToValueAtTime(.3/(i+1),c.currentTime+.05);g.gain.exponentialRampToValueAtTime(.0001,c.currentTime+4);o.connect(g).connect(master);o.start();o.stop(c.currentTime+4)})}
+const soundPicker=()=>`<div class="row">${Object.entries(SOUNDS).map(([k,v])=>`<button class="chip ${cur&&cur.k===k?'on':''}" data-s="${k}">${v[0]} ${v[1]}</button>`).join('')}<button class="chip" data-s="">🔇 Off</button></div><input type="range" min="0" max="1" step=".05" value="${vol}" id="vol" aria-label="Volume">`;
+function bindSounds(){document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{b.dataset.s?playSound(b.dataset.s):stopSound();document.querySelectorAll('[data-s]').forEach(x=>x.classList.toggle('on',cur&&x.dataset.s===cur.k))});$('#vol').oninput=e=>{vol=+e.target.value;if(master)master.gain.value=vol}}
+/* ---------- stats ---------- */
+const stats=()=>LS('stats',{sessions:0,minutes:0,days:[]});
+function logSession(min){const s=stats(),d=new Date().toDateString();s.sessions++;s.minutes+=min;if(!s.days.includes(d))s.days.push(d);SV('stats',s)}
+function streak(){const s=stats().days;let n=0,d=new Date();while(s.includes(d.toDateString())){n++;d.setDate(d.getDate()-1)}return n}
+const QUOTES=["Breathe in calm, breathe out tension.","Nothing can dim the light that shines from within.","You are allowed to rest.","This moment is enough.","Feelings come and go like clouds; your breath is the anchor.","Slow down. You are exactly where you need to be.","Peace begins with a single deep breath.","Be gentle with yourself today."];
+/* ---------- views ---------- */
+const views={
+home(){const h=new Date().getHours(),g=h<5?'Sleep well':h<12?'Good morning':h<18?'Good afternoon':'Good evening',s=stats(),m=LS('mood',null);
+ $('#v').innerHTML=`<h1>${g}</h1><p>Take a moment for yourself.</p>
+ <div class="card center"><p>How are you feeling?</p>${['😔','😕','😐','🙂','😊'].map((e,i)=>`<button class="mood" data-m="${i}" style="${m&&m.d===new Date().toDateString()&&m.v==i?'background:var(--card);border-radius:50%':''}">${e}</button>`).join('')}</div>
+ <div class="card"><p>Today's thought</p><div style="font-size:19px;margin-top:6px">“${QUOTES[new Date().getDate()%QUOTES.length]}”</div></div>
+ <div class="grid"><button class="tile" data-g="breathe">🌬️<b>Breathe</b><span>Guided breathing</span></button><button class="tile" data-g="meditate">🧘<b>Meditate</b><span>3–20 min sessions</span></button><button class="tile" data-g="sleep">🌙<b>Sleep</b><span>Soothing sounds</span></button><div class="tile">🔥<b>${streak()} day streak</b><span>${s.sessions} sessions · ${s.minutes} min</span></div></div>
+ <p class="center" style="margin-top:20px;font-size:12px">Works fully offline ✓</p>`;
+ document.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>go(b.dataset.g));
+ document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{SV('mood',{v:+b.dataset.m,d:new Date().toDateString()});views.home()})},
+breathe(){const P={'Calm 5·5':[['Breathe in',5,1],['Breathe out',5,.55]],'Box 4·4·4·4':[['Breathe in',4,1],['Hold',4,1],['Breathe out',4,.55],['Hold',4,.55]],'Relax 4·7·8':[['Breathe in',4,1],['Hold',7,1],['Breathe out',8,.55]]};let sel='Calm 5·5',run=false,t,t0;
+ $('#v').innerHTML=`<h1>Breathe</h1><p>Follow the circle. Choose a rhythm.</p><div class="row" style="margin-top:12px" id="pp">${Object.keys(P).map(k=>`<button class="chip ${k===sel?'on':''}" data-p="${k}">${k}</button>`).join('')}</div><div class="center"><div id="orb"></div><div id="orbT">Ready?</div><button class="main-btn" id="go">Begin</button></div>`;
+ const stop=()=>{run=false;clearTimeout(t);const o=$('#orb');if(!o)return;o.style.transition='transform 1s';o.style.transform='scale(.55)';$('#orbT').textContent='Well done';$('#go').textContent='Begin';const m=Math.round((Date.now()-t0)/6e4);if(m>=1)logSession(m)};
+ const step=(i=0)=>{if(!run)return;const[l,s,sc]=P[sel][i%P[sel].length],o=$('#orb');$('#orbT').textContent=l;o.style.transition=`transform ${s}s ease-in-out`;o.style.transform=`scale(${sc})`;t=setTimeout(()=>step(i+1),s*1e3)};
+ $('#go').onclick=()=>{if(run)return stop();run=true;t0=Date.now();$('#go').textContent='End';step()};
+ $('#pp').onclick=e=>{const b=e.target.closest('[data-p]');if(!b||run)return;sel=b.dataset.p;document.querySelectorAll('[data-p]').forEach(x=>x.classList.toggle('on',x===b))};stopper=()=>{run=false;clearTimeout(t)}},
+meditate(){const mins=[3,5,10,20],G=["Settle into a comfortable position. Let your shoulders drop.","Notice your breath, without changing it.","If your mind wanders, gently return to your breath.","Soften your jaw, your forehead, your hands.","Let each exhale carry away a little tension.","You are safe. You are here. Nothing to fix.","Feel the weight of your body being supported.","Rest in the quiet between breaths."];let sel=5,timer;
+ $('#v').innerHTML=`<h1>Meditate</h1><p>A quiet guided sit with optional ambient sound.</p><div class="row" style="margin-top:12px" id="dm">${mins.map(m=>`<button class="chip ${m===sel?'on':''}" data-d="${m}">${m} min</button>`).join('')}</div><h2>Background sound</h2>${soundPicker()}<div class="center"><button class="main-btn" id="go">Start</button></div>`;bindSounds();
+ $('#dm').onclick=e=>{const b=e.target.closest('[data-d]');if(!b)return;sel=+b.dataset.d;document.querySelectorAll('[data-d]').forEach(x=>x.classList.toggle('on',x===b))};
+ $('#go').onclick=()=>{ctx();let left=sel*60,total=left;$('#v').innerHTML=`<div class="center"><div class="big" id="tm"></div><p id="gd" style="font-size:19px;min-height:80px;padding:0 10px"></p><button class="main-btn" id="end">End session</button></div>`;
+  const fin=(done)=>{clearInterval(timer);const m=Math.round((total-left)/60);if(m>=1)logSession(m);if(done)bell();go('home')};
+  const tick=()=>{$('#tm').textContent=Math.floor(left/60)+':'+String(left%60).padStart(2,'0');if((total-left)%25===0)$('#gd').textContent=G[Math.floor((total-left)/25)%G.length];if(left--<=0)fin(true)};
+  tick();timer=setInterval(tick,1e3);$('#end').onclick=()=>fin(false);stopper=()=>clearInterval(timer)}},
+sleep(){const T=[0,15,30,60];let sel=30,tm;
+ $('#v').innerHTML=`<h1>Sleep</h1><p>Drift off to gentle, looping sounds.</p><h2>Sound</h2>${soundPicker()}<h2>Sleep timer</h2><div class="row" id="st">${T.map(m=>`<button class="chip ${m===sel?'on':''}" data-t="${m}">${m?m+' min':'No timer'}</button>`).join('')}</div><p id="info" style="margin-top:14px"></p>`;bindSounds();
+ const arm=()=>{clearTimeout(tm);if(sel&&cur){$('#info').textContent=`Sound fades out in ${sel} min.`;tm=setTimeout(()=>{stopSound();if(tab==='sleep')views.sleep()},sel*6e4)}else $('#info').textContent=''};
+ $('#st').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;sel=+b.dataset.t;document.querySelectorAll('#st [data-t]').forEach(x=>x.classList.toggle('on',x===b));arm()};
+ document.querySelectorAll('[data-s]').forEach(b=>b.addEventListener('click',()=>setTimeout(arm,0)))}};
+go('home');
+if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+</script></body></html>
