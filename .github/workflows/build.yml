@@ -15,7 +15,7 @@ jobs:
       url: ${{ steps.d.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
-      - run: mkdir www && cp index.html manifest.webmanifest sw.js icon.svg icon-192.png icon-512.png www/
+      - run: mkdir www && cp index.html manifest.webmanifest sw.js icon.svg icon-192.png icon-512.png features.js native.js www/ && cp -r sounds www/
       - uses: actions/upload-pages-artifact@v3
         with:
           path: www
@@ -33,19 +33,33 @@ jobs:
           distribution: temurin
           java-version: 17
       - run: npm install
-      - run: mkdir www && cp index.html manifest.webmanifest sw.js icon.svg icon-192.png icon-512.png www/
+      - run: mkdir www && cp index.html manifest.webmanifest sw.js icon.svg icon-192.png icon-512.png features.js native.js www/ && cp -r sounds www/
       - run: npx cap add android
+      - run: python3 patch_android.py
       - run: npx --yes @capacitor/assets generate --android --iconBackgroundColor '#16304d' --iconBackgroundColorDark '#16304d'
       - run: npx cap sync android
-      - run: cd android && chmod +x gradlew && ./gradlew assembleDebug
+      - run: cd android && chmod +x gradlew && ./gradlew assembleDebug assembleRelease
+      - name: Sign release APK
+        env:
+          KS_B64: ${{ secrets.KEYSTORE_BASE64 }}
+          KS_PASS: ${{ secrets.KEYSTORE_PASSWORD }}
+          KS_ALIAS: ${{ secrets.KEY_ALIAS }}
+        run: |
+          if [ -n "$KS_B64" ]; then
+            echo "$KS_B64" | base64 -d > ks.jks
+            BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
+            $BT/zipalign -p -f 4 android/app/build/outputs/apk/release/app-release-unsigned.apk aligned.apk
+            $BT/apksigner sign --ks ks.jks --ks-pass env:KS_PASS --key-pass env:KS_PASS --ks-key-alias "$KS_ALIAS" --out Kalm.apk aligned.apk
+          else
+            cp android/app/build/outputs/apk/debug/app-debug.apk Kalm.apk
+          fi
       - uses: actions/upload-artifact@v4
         with:
           name: Kalm-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          path: Kalm.apk
       - name: Publish APK to Releases
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cp android/app/build/outputs/apk/debug/app-debug.apk Kalm.apk
           gh release delete latest --cleanup-tag -y || true
           gh release create latest Kalm.apk --title "Kalm APK" --notes "Latest Android build"
