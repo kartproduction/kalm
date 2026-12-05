@@ -1,6 +1,6 @@
 import os
 p='android/app/src/main/AndroidManifest.xml';s=open(p).read()
-perms=''.join('<uses-permission android:name="android.permission.%s"/>'%x for x in['FOREGROUND_SERVICE','FOREGROUND_SERVICE_MEDIA_PLAYBACK','WAKE_LOCK','POST_NOTIFICATIONS'])
+perms=''.join('<uses-permission android:name="android.permission.%s"/>'%x for x in['FOREGROUND_SERVICE','FOREGROUND_SERVICE_MEDIA_PLAYBACK','WAKE_LOCK','POST_NOTIFICATIONS','VIBRATE','USE_EXACT_ALARM'])
 svc='<receiver android:name="io.capawesome.capacitorjs.plugins.foregroundservice.NotificationActionBroadcastReceiver" /><service android:name="io.capawesome.capacitorjs.plugins.foregroundservice.AndroidForegroundService" android:foregroundServiceType="mediaPlayback" />'
 s=s.replace('</application>',svc+'</application>').replace('</manifest>',perms+'</manifest>')
 open(p,'w').write(s)

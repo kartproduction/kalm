@@ -64,5 +64,6 @@ views.me=()=>{const E=['😔','😕','😐','🙂','😊'],m=GS('moods'),best=Ma
  <h2>Badges</h2><div class="grid" style="grid-template-columns:repeat(3,1fr)">${[[3,'🌱'],[7,'🔥'],[30,'🏆']].map(([n,e])=>`<div class="tile center" style="min-height:0;opacity:${best>=n?1:.35}"><div style="font-size:30px">${e}</div><span>${n} day streak</span></div>`).join('')}</div>
  <h2>Theme</h2><div class="row">${Object.entries(TH).map(([k,v])=>`<button class="chip ${LS('theme','night')===k?'on':''}" data-th="${k}">${v[0]}</button>`).join('')}</div>`;
  document.querySelectorAll('[data-th]').forEach(b=>b.onclick=()=>{theme(b.dataset.th);document.querySelectorAll('[data-th]').forEach(x=>x.classList.toggle('on',x===b))})};
+window.KStart=startLayer;window.KStop=stopLayer;window.KCourse=course;
 tabs.splice(3,0,['learn','📚','Learn']);tabs.push(['me','👤','Me']);renderChrome();go(tab);
 })();
