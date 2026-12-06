@@ -15,7 +15,7 @@ jobs:
       url: ${{ steps.d.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
-      - run: mkdir www && cp index.html manifest.webmanifest sw.js icon.svg icon-192.png icon-512.png features.js native.js www/ && cp -r sounds www/
+      - run: mkdir www && cp index.html manifest.webmanifest icon.svg *.js *.png www/ && cp -r sounds www/ && ls -R www
       - uses: actions/upload-pages-artifact@v3
         with:
           path: www
@@ -33,7 +33,7 @@ jobs:
           distribution: temurin
           java-version: 17
       - run: npm install
-      - run: mkdir www && cp index.html manifest.webmanifest sw.js icon.svg icon-192.png icon-512.png features.js native.js www/ && cp -r sounds www/
+      - run: mkdir www && cp index.html manifest.webmanifest icon.svg *.js *.png www/ && cp -r sounds www/ && ls -R www
       - run: npx cap add android
       - run: python3 patch_android.py
       - run: npx --yes @capacitor/assets generate --android --iconBackgroundColor '#16304d' --iconBackgroundColorDark '#16304d'
