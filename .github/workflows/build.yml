@@ -41,7 +41,7 @@ jobs:
           distribution: temurin
           java-version: 17
       - run: npm install
-      - run: mkdir www && cp index.html privacy.html sw.js manifest.webmanifest icon.svg icon-192.png icon-512.png www/ && cp -r sounds www/
+      - run: mkdir www && cp index.html sw.js manifest.webmanifest icon.svg icon-192.png icon-512.png www/ && cp -r sounds www/
       - name: Compile the styles (no Tailwind development script in the app)
         run: python3 scripts/build-css.py www
       - name: Keep the fonts inside the app (works offline)
@@ -92,7 +92,7 @@ jobs:
         shell: bash
         run: |
           mkdir -p desktop/www
-          cp index.html privacy.html manifest.webmanifest icon.svg icon-192.png icon-512.png desktop/www/
+          cp index.html manifest.webmanifest icon.svg icon-192.png icon-512.png desktop/www/
           cp -r sounds desktop/www/
           python scripts/build-css.py desktop/www
           python scripts/localize.py desktop/www
