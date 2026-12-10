@@ -1,113 +1,2995 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Kalm – Breathe, Meditate, Sleep</title>
-<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg"><link rel="apple-touch-icon" href="icon-192.png">
-<meta name="theme-color" content="#16304d">
-<style>
-:root{--bg1:#16304d;--bg2:#2b5876;--card:rgba(255,255,255,.1);--tx:#f2f7fb;--mut:#a9c0d3;--ac:#8fd3c8}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%}
-body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--tx);background:linear-gradient(160deg,var(--bg1),var(--bg2));padding-top:env(safe-area-inset-top)}
-#app{max-width:560px;margin:auto;height:100%;display:flex;flex-direction:column}
-main{flex:1;overflow:auto;padding:22px 20px 12px}
-h1{font-weight:300;font-size:28px;margin:6px 0 4px}h2{font-weight:500;font-size:18px;margin:22px 0 10px}
-p{color:var(--mut);line-height:1.5;margin:4px 0}
-.card{background:var(--card);border-radius:20px;padding:16px;margin-bottom:12px;backdrop-filter:blur(6px)}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-button{font:inherit;color:var(--tx);border:0;cursor:pointer}
-.tile{background:var(--card);border-radius:20px;padding:18px 14px;text-align:left;min-height:96px}
-.tile.on,.chip.on{background:var(--ac);color:#0d2a2a}.tile b{display:block;font-size:17px;margin:6px 0 2px;font-weight:500}.tile span{font-size:13px;opacity:.8}
-.chip{background:var(--card);border-radius:30px;padding:9px 16px;margin:0 6px 8px 0}
-.row{display:flex;flex-wrap:wrap}
-nav{display:flex;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:rgba(10,25,42,.55)}
-nav button{flex:1;background:none;padding:8px 0;font-size:12px;color:var(--mut)}nav button.on{color:var(--ac)}nav i{display:block;font-style:normal;font-size:22px}
-.main-btn{background:var(--ac);color:#0d2a2a;border-radius:30px;padding:14px 34px;font-size:17px;margin-top:18px}
-.center{text-align:center}
-#orb{width:200px;height:200px;margin:34px auto 10px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#d6f5ef,var(--ac) 60%,#4aa39a);box-shadow:0 0 70px rgba(143,211,200,.45);transform:scale(.55);display:flex;align-items:center;justify-content:center;color:#0d2a2a;font-size:20px}
-#orbT{font-size:26px;font-weight:300;min-height:36px}
-.big{font-size:56px;font-weight:200;margin:30px 0 4px}
-input[type=range]{width:100%;accent-color:var(--ac)}
-#top{display:flex;justify-content:flex-end;padding:10px 16px 0}#top button{background:var(--card);border-radius:20px;padding:6px 14px;font-size:13px}footer{text-align:center;font-size:12px;color:var(--mut);padding:6px 0 8px}
-.hide{display:none}.mood{font-size:30px;background:none;padding:6px}
-</style></head><body><div id="app"><div id="top"></div><main id="v"></main><footer id="ft"></footer><nav id="nav"></nav></div>
-<script>
-const $=s=>document.querySelector(s),LS=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},SV=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
-const APK='https://github.com/kartproduction/kalm/releases/latest/download/Kalm.apk';let dip=null;
-addEventListener('beforeinstallprompt',e=>{e.preventDefault();dip=e;if(tab==='home')views.home()});
-const inApp=()=>window.Capacitor||location.hostname==='localhost'||matchMedia('(display-mode: standalone)').matches;
-const tabs=[['home','🏠','Home'],['breathe','🌬️','Breathe'],['meditate','🧘','Meditate'],['sleep','🌙','Sleep']];
-let tab='home',stopper=null;
-/* ---------- language (English / नेपाली) ---------- */
-let lang=LS('lang','en');
-const NE={"Good morning":"शुभ प्रभात","Good afternoon":"शुभ दिन","Good evening":"शुभ साँझ","Sleep well":"राम्रोसँग सुत्नुहोस्","Take a moment for yourself.":"आफ्नै लागि केही क्षण निकाल्नुहोस्।","How are you feeling?":"तपाईंलाई कस्तो महसुस भइरहेको छ?","Today's thought":"आजको विचार","Home":"गृहपृष्ठ","Breathe":"श्वास","Meditate":"ध्यान","Sleep":"निद्रा","Guided breathing":"निर्देशित श्वासप्रश्वास","3–20 min sessions":"३–२० मिनेट सत्र","Soothing sounds":"शान्त आवाजहरू","Get Kalm on your phone":"आफ्नो फोनमा Kalm लिनुहोस्","Works offline, no internet needed.":"अफलाइन चल्छ, इन्टरनेट चाहिँदैन।","⬇ Download Android APK":"⬇ एन्ड्रोइड APK डाउनलोड गर्नुहोस्","Install web app":"वेब एप इन्स्टल गर्नुहोस्","Works fully offline ✓":"पूर्ण रूपमा अफलाइन चल्छ ✓","Follow the circle. Choose a rhythm.":"वृत्तलाई पछ्याउनुहोस्। एउटा लय छान्नुहोस्।","Ready?":"तयार?","Begin":"सुरु गर्नुहोस्","End":"अन्त्य","Well done":"धेरै राम्रो","Breathe in":"सास भित्र लिनुहोस्","Breathe out":"सास बाहिर छोड्नुहोस्","Hold":"रोक्नुहोस्","Calm 5·5":"शान्त 5·5","Box 4·4·4·4":"बक्स 4·4·4·4","Relax 4·7·8":"आराम 4·7·8","A quiet guided sit with optional ambient sound.":"वैकल्पिक पृष्ठभूमि ध्वनिसहितको शान्त निर्देशित ध्यान।","Background sound":"पृष्ठभूमि ध्वनि","Start":"सुरु गर्नुहोस्","End session":"सत्र अन्त्य गर्नुहोस्","🌧️ Rain":"🌧️ वर्षा","🌊 Ocean":"🌊 समुद्र","🍃 Wind":"🍃 हावा","🌌 Deep night":"🌌 गहिरो रात","🔇 Off":"🔇 बन्द","Drift off to gentle, looping sounds.":"शान्त, दोहोरिरहने आवाजसँगै निद्रामा जानुहोस्।","Sound":"ध्वनि","Sleep timer":"निद्रा टाइमर","No timer":"टाइमर छैन","© 2026 Kart Production":"© 2026 Kart Production",
-"Breathe in calm, breathe out tension.":"शान्ति भित्र लिनुहोस्, तनाव बाहिर छोड्नुहोस्।","Nothing can dim the light that shines from within.":"भित्रबाट चम्किने उज्यालोलाई कसैले मधुरो पार्न सक्दैन।","You are allowed to rest.":"तपाईंलाई आराम गर्ने अनुमति छ।","This moment is enough.":"यो क्षण नै पर्याप्त छ।","Feelings come and go like clouds; your breath is the anchor.":"भावनाहरू बादल जस्तै आउँछन् र जान्छन्; तपाईंको श्वास नै आधार हो।","Slow down. You are exactly where you need to be.":"ढिलो गर्नुहोस्। तपाईं ठीक त्यहीँ हुनुहुन्छ जहाँ हुनुपर्ने हो।","Peace begins with a single deep breath.":"शान्ति एउटा गहिरो श्वासबाट सुरु हुन्छ।","Be gentle with yourself today.":"आज आफूप्रति कोमल हुनुहोस्।",
-"Settle into a comfortable position. Let your shoulders drop.":"आरामदायी स्थितिमा बस्नुहोस्। काँधलाई खुकुलो छोड्नुहोस्।","Notice your breath, without changing it.":"श्वासलाई नबदली, केवल ध्यान दिनुहोस्।","If your mind wanders, gently return to your breath.":"मन भड्किए, बिस्तारै श्वासमा फर्कनुहोस्।","Soften your jaw, your forehead, your hands.":"बङ्गारा, निधार र हातलाई खुकुलो पार्नुहोस्।","Let each exhale carry away a little tension.":"प्रत्येक निःश्वासले थोरै तनाव बाहिर लैजाओस्।","You are safe. You are here. Nothing to fix.":"तपाईं सुरक्षित हुनुहुन्छ। तपाईं यहीँ हुनुहुन्छ। केही सुधार्नु पर्दैन।","Feel the weight of your body being supported.":"आफ्नो शरीरको भार थामिएको महसुस गर्नुहोस्।","Rest in the quiet between breaths.":"श्वासहरूबीचको शान्तिमा विश्राम गर्नुहोस्।"};
-const DG='०१२३४५६७८९';
-function tx(k){if(lang!=='ne')return k;let q=k.match(/^“(.*)”$/);if(q)return'“'+tx(q[1])+'”';let r=NE[k],m;
- if(!r){if(m=k.match(/^(\d+) min$/))r=m[1]+' मिनेट';else if(m=k.match(/^(\d+) day streak$/))r=m[1]+' दिनको स्ट्रिक';else if(m=k.match(/^(\d+) sessions · (\d+) min$/))r=m[1]+' सत्र · '+m[2]+' मिनेट';else if(m=k.match(/^Sound fades out in (\d+) min\.$/))r='ध्वनि '+m[1]+' मिनेटमा बन्द हुनेछ।';else r=k}
- return r.replace(/[0-9]/g,d=>DG[d])}
-function tr(root){if(lang!=='ne')return;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){const o=n.nodeValue,k=o.trim();if(!k)continue;const v=tx(k);if(v!==k)n.nodeValue=o.replace(k,v)}}
-new MutationObserver(()=>tr($('#v'))).observe($('#v'),{childList:true,subtree:true});
-function renderChrome(){document.documentElement.lang=lang==='ne'?'ne':'en';
- $('#top').innerHTML=`<button id="lg">${lang==='ne'?'English':'नेपाली'}</button>`;
- $('#nav').innerHTML=tabs.map(t=>`<button data-t="${t[0]}"><i>${t[1]}</i>${t[2]}</button>`).join('');
- const Y0=2026,Y1=new Date().getFullYear(),CY=Y1>Y0?Y0+'-'+Y1:''+Y0;
- $('#ft').textContent=lang==='ne'?`© ${CY} Kalm, Kart Production को एप। सर्वाधिकार सुरक्षित।`.replace(/[0-9]/g,d=>DG[d]):`© ${CY} Kalm, a Kart Production app. All rights reserved.`;tr($('#nav'));
- $('#lg').onclick=()=>{lang=lang==='ne'?'en':'ne';SV('lang',lang);renderChrome();go(tab)};
- document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab))}
-renderChrome();
-$('#nav').onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.t)};
-function go(t){if(stopper)stopper();stopper=null;tab=t;document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));views[t]()}
-/* ---------- audio (generated on-device, no files, no internet) ---------- */
-let ac,master,cur=null,vol=.7;
-const ctx=()=>{if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();master=ac.createGain();master.gain.value=vol;master.connect(ac.destination)}if(ac.state==='suspended')ac.resume();return ac};
-function noise(brown){const c=ctx(),n=c.sampleRate*4,b=c.createBuffer(1,n,c.sampleRate),d=b.getChannelData(0);let l=0;for(let i=0;i<n;i++){const w=Math.random()*2-1;if(brown){l=(l+.02*w)/1.02;d[i]=l*3.5}else d[i]=w*.5}const s=c.createBufferSource();s.buffer=b;s.loop=true;return s}
-function lfo(c,rate,depth,param){const o=c.createOscillator(),g=c.createGain();o.frequency.value=rate;g.gain.value=depth;o.connect(g).connect(param);o.start();return o}
-const SOUNDS={
- rain:['🌧️','Rain',c=>{const s=noise(),f=c.createBiquadFilter(),g=c.createGain();f.type='highpass';f.frequency.value=1000;g.gain.value=.45;s.connect(f).connect(g);return{s,g,x:[]}}],
- ocean:['🌊','Ocean',c=>{const s=noise(1),g=c.createGain();g.gain.value=.55;s.connect(g);return{s,g,x:[lfo(c,.1,.4,g.gain)]}}],
- wind:['🍃','Wind',c=>{const s=noise(),f=c.createBiquadFilter(),g=c.createGain();f.type='bandpass';f.Q.value=2;f.frequency.value=500;g.gain.value=.9;s.connect(f).connect(g);return{s,g,x:[lfo(c,.07,300,f.frequency)]}}],
- night:['🌌','Deep night',c=>{const s=noise(1),f=c.createBiquadFilter(),g=c.createGain();f.type='lowpass';f.frequency.value=400;g.gain.value=.8;s.connect(f).connect(g);return{s,g,x:[]}}]};
-function playSound(k){stopSound();const c=ctx(),n=SOUNDS[k][2](c);n.g.connect(master);n.s.start();cur={k,n}}
-function stopSound(){if(!cur)return;const{s,x}=cur.n;try{s.stop();x.forEach(o=>o.stop())}catch(e){}cur=null}
-function bell(){const c=ctx();[528,792].forEach((f,i)=>{const o=c.createOscillator(),g=c.createGain();o.frequency.value=f;g.gain.setValueAtTime(.0001,c.currentTime);g.gain.exponentialRampToValueAtTime(.3/(i+1),c.currentTime+.05);g.gain.exponentialRampToValueAtTime(.0001,c.currentTime+4);o.connect(g).connect(master);o.start();o.stop(c.currentTime+4)})}
-const soundPicker=()=>`<div class="row">${Object.entries(SOUNDS).map(([k,v])=>`<button class="chip ${cur&&cur.k===k?'on':''}" data-s="${k}">${v[0]} ${v[1]}</button>`).join('')}<button class="chip" data-s="">🔇 Off</button></div><input type="range" min="0" max="1" step=".05" value="${vol}" id="vol" aria-label="Volume">`;
-function bindSounds(){document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{b.dataset.s?playSound(b.dataset.s):stopSound();document.querySelectorAll('[data-s]').forEach(x=>x.classList.toggle('on',cur&&x.dataset.s===cur.k))});$('#vol').oninput=e=>{vol=+e.target.value;if(master)master.gain.value=vol}}
-/* ---------- stats ---------- */
-const stats=()=>LS('stats',{sessions:0,minutes:0,days:[]});
-function logSession(min){const s=stats(),d=new Date().toDateString();s.sessions++;s.minutes+=min;if(!s.days.includes(d))s.days.push(d);SV('stats',s)}
-function streak(){const s=stats().days;let n=0,d=new Date();while(s.includes(d.toDateString())){n++;d.setDate(d.getDate()-1)}return n}
-const QUOTES=["Breathe in calm, breathe out tension.","Nothing can dim the light that shines from within.","You are allowed to rest.","This moment is enough.","Feelings come and go like clouds; your breath is the anchor.","Slow down. You are exactly where you need to be.","Peace begins with a single deep breath.","Be gentle with yourself today."];
-/* ---------- views ---------- */
-const views={
-home(){const h=new Date().getHours(),g=h<5?'Sleep well':h<12?'Good morning':h<18?'Good afternoon':'Good evening',s=stats(),m=LS('mood',null);
- $('#v').innerHTML=`<h1>${g}</h1><p>Take a moment for yourself.</p>
- <div class="card center"><p>How are you feeling?</p>${['😔','😕','😐','🙂','😊'].map((e,i)=>`<button class="mood" data-m="${i}" style="${m&&m.d===new Date().toDateString()&&m.v==i?'background:var(--card);border-radius:50%':''}">${e}</button>`).join('')}</div>
- <div class="card"><p>Today's thought</p><div style="font-size:19px;margin-top:6px">“${QUOTES[new Date().getDate()%QUOTES.length]}”</div></div>
- <div class="grid"><button class="tile" data-g="breathe">🌬️<b>Breathe</b><span>Guided breathing</span></button><button class="tile" data-g="meditate">🧘<b>Meditate</b><span>3–20 min sessions</span></button><button class="tile" data-g="sleep">🌙<b>Sleep</b><span>Soothing sounds</span></button><div class="tile">🔥<b>${streak()} day streak</b><span>${s.sessions} sessions · ${s.minutes} min</span></div></div>
- ${inApp()?'':`<div class="card center" style="margin-top:12px"><b>Get Kalm on your phone</b><p>Works offline, no internet needed.</p><a class="main-btn" href="${APK}" download style="display:inline-block;text-decoration:none">⬇ Download Android APK</a>${dip?'<br><button class="chip" id="inst" style="margin-top:14px">Install web app</button>':''}</div>`}
- <p class="center" style="margin-top:20px;font-size:12px">Works fully offline ✓</p>`;
- const ib=$('#inst');if(ib)ib.onclick=()=>{dip.prompt();dip=null};
- document.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>go(b.dataset.g));
- document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{SV('mood',{v:+b.dataset.m,d:new Date().toDateString()});views.home()})},
-breathe(){const P={'Calm 5·5':[['Breathe in',5,1],['Breathe out',5,.55]],'Box 4·4·4·4':[['Breathe in',4,1],['Hold',4,1],['Breathe out',4,.55],['Hold',4,.55]],'Relax 4·7·8':[['Breathe in',4,1],['Hold',7,1],['Breathe out',8,.55]]};let sel='Calm 5·5',run=false,t,t0;
- $('#v').innerHTML=`<h1>Breathe</h1><p>Follow the circle. Choose a rhythm.</p><div class="row" style="margin-top:12px" id="pp">${Object.keys(P).map(k=>`<button class="chip ${k===sel?'on':''}" data-p="${k}">${k}</button>`).join('')}</div><div class="center"><div id="orb"></div><div id="orbT">Ready?</div><button class="main-btn" id="go">Begin</button></div>`;
- const stop=()=>{run=false;clearTimeout(t);const o=$('#orb');if(!o)return;o.style.transition='transform 1s';o.style.transform='scale(.55)';$('#orbT').textContent='Well done';$('#go').textContent='Begin';const m=Math.round((Date.now()-t0)/6e4);if(m>=1)logSession(m)};
- const step=(i=0)=>{if(!run)return;const[l,s,sc]=P[sel][i%P[sel].length],o=$('#orb');$('#orbT').textContent=l;o.style.transition=`transform ${s}s ease-in-out`;o.style.transform=`scale(${sc})`;t=setTimeout(()=>step(i+1),s*1e3)};
- $('#go').onclick=()=>{if(run)return stop();run=true;t0=Date.now();$('#go').textContent='End';step()};
- $('#pp').onclick=e=>{const b=e.target.closest('[data-p]');if(!b||run)return;sel=b.dataset.p;document.querySelectorAll('[data-p]').forEach(x=>x.classList.toggle('on',x===b))};stopper=()=>{run=false;clearTimeout(t)}},
-meditate(){const mins=[3,5,10,20],G=["Settle into a comfortable position. Let your shoulders drop.","Notice your breath, without changing it.","If your mind wanders, gently return to your breath.","Soften your jaw, your forehead, your hands.","Let each exhale carry away a little tension.","You are safe. You are here. Nothing to fix.","Feel the weight of your body being supported.","Rest in the quiet between breaths."];let sel=5,timer;
- $('#v').innerHTML=`<h1>Meditate</h1><p>A quiet guided sit with optional ambient sound.</p><div class="row" style="margin-top:12px" id="dm">${mins.map(m=>`<button class="chip ${m===sel?'on':''}" data-d="${m}">${m} min</button>`).join('')}</div><h2>Background sound</h2>${soundPicker()}<div class="center"><button class="main-btn" id="go">Start</button></div>`;bindSounds();
- $('#dm').onclick=e=>{const b=e.target.closest('[data-d]');if(!b)return;sel=+b.dataset.d;document.querySelectorAll('[data-d]').forEach(x=>x.classList.toggle('on',x===b))};
- $('#go').onclick=()=>{ctx();let left=sel*60,total=left;$('#v').innerHTML=`<div class="center"><div class="big" id="tm"></div><p id="gd" style="font-size:19px;min-height:80px;padding:0 10px"></p><button class="main-btn" id="end">End session</button></div>`;
-  const fin=(done)=>{clearInterval(timer);const m=Math.round((total-left)/60);if(m>=1)logSession(m);if(done)bell();go('home')};
-  const tick=()=>{$('#tm').textContent=Math.floor(left/60)+':'+String(left%60).padStart(2,'0');if((total-left)%25===0)$('#gd').textContent=G[Math.floor((total-left)/25)%G.length];if(left--<=0)fin(true)};
-  tick();timer=setInterval(tick,1e3);$('#end').onclick=()=>fin(false);stopper=()=>clearInterval(timer)}},
-sleep(){const T=[0,15,30,60];let sel=30,tm;
- $('#v').innerHTML=`<h1>Sleep</h1><p>Drift off to gentle, looping sounds.</p><h2>Sound</h2>${soundPicker()}<h2>Sleep timer</h2><div class="row" id="st">${T.map(m=>`<button class="chip ${m===sel?'on':''}" data-t="${m}">${m?m+' min':'No timer'}</button>`).join('')}</div><p id="info" style="margin-top:14px"></p>`;bindSounds();
- const arm=()=>{clearTimeout(tm);if(sel&&cur){$('#info').textContent=`Sound fades out in ${sel} min.`;tm=setTimeout(()=>{stopSound();if(tab==='sleep')views.sleep()},sel*6e4)}else $('#info').textContent=''};
- $('#st').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;sel=+b.dataset.t;document.querySelectorAll('#st [data-t]').forEach(x=>x.classList.toggle('on',x===b));arm()};
- document.querySelectorAll('[data-s]').forEach(b=>b.addEventListener('click',()=>setTimeout(arm,0)))}};
-go('home');
-if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
-</script><script src="features.js"></script><script src="native.js"></script><script src="alive.js"></script><script src="himalaya.js"></script><script src="nepali.js"></script></body></html>
+<!DOCTYPE html>
+<html lang="en" class="antialiased">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#16304d" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <title>kalm — Minimalist Mindfulness & Himalayan Sanctuary</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;1,6..72,300&family=Noto+Sans+Devanagari:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans Devanagari', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+            serif: ['Newsreader', 'Noto Sans Devanagari', 'Georgia', 'serif'],
+            nepali: ['Noto Sans Devanagari', 'sans-serif'],
+          },
+          colors: {
+            alabaster: '#F7F6F2',
+            sand: '#E8E4D9',
+            sandLight: '#EFECE4',
+            sage: '#7C9082',
+            sageDark: '#5E7264',
+            sageLight: '#DCE3DE',
+            charcoal: '#2C302E',
+            muted: '#6E7470',
+            nightBg: '#161817',
+            nightCard: '#202422',
+            nightBorder: '#2D322F',
+          },
+          boxShadow: {
+            'soft': '0 10px 30px -10px rgba(44, 48, 46, 0.06)',
+            'float': '0 20px 45px -12px rgba(44, 48, 46, 0.16)',
+            'device': '0 32px 70px -15px rgba(0, 0, 0, 0.34), 0 0 0 1px rgba(255, 255, 255, 0.08)',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    input[type="range"].kalm-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"].kalm-slider::-webkit-slider-runnable-track {
+      height: 5px;
+      border-radius: 9999px;
+      background: rgba(124, 144, 130, 0.22);
+    }
+    input[type="range"].kalm-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 16px;
+      width: 16px;
+      border-radius: 9999px;
+      background: #7C9082;
+      margin-top: -5.5px;
+      box-shadow: 0 2px 6px rgba(44, 48, 46, 0.2);
+      transition: transform 0.15s ease, background-color 0.15s ease;
+    }
+    input[type="range"].kalm-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+      background: #5E7264;
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-6px) rotate(1.5deg); }
+    }
+    .animate-float-slow {
+      animation: floatSlow 8s ease-in-out infinite;
+    }
+
+    @keyframes bowlRipple {
+      0% { transform: scale(0.95); opacity: 0.75; }
+      100% { transform: scale(1.65); opacity: 0; }
+    }
+    .animate-ripple {
+      animation: bowlRipple 2.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes eqPulse {
+      0%, 100% { transform: scaleY(0.35); }
+      50% { transform: scaleY(1); }
+    }
+    .eq-bar {
+      transform-origin: bottom;
+      animation: eqPulse 1.4s ease-in-out infinite;
+    }
+    .eq-bar:nth-child(2) { animation-delay: 0.25s; }
+    .eq-bar:nth-child(3) { animation-delay: 0.5s; }
+    .eq-bar:nth-child(4) { animation-delay: 0.15s; }
+  </style>
+</head>
+<body class="bg-[#E5E3DC] dark:bg-[#0E100F] text-charcoal dark:text-[#ECEBE6] min-h-screen w-full flex items-center justify-center sm:p-4 md:p-6 transition-colors duration-500 selection:bg-sage/30">
+
+  <!-- Desktop Ambient Backdrop -->
+  <div class="fixed inset-0 pointer-events-none overflow-hidden hidden sm:block">
+    <div class="absolute -top-24 -left-24 w-96 h-96 rounded-full bg-sage/15 blur-3xl"></div>
+    <div class="absolute -bottom-24 -right-24 w-[28rem] h-[28rem] rounded-full bg-[#D8D1C2]/40 dark:bg-sage/10 blur-3xl"></div>
+  </div>
+
+  <!-- Mobile Viewport Frame -->
+  <div id="app-shell" class="relative w-full h-[100dvh] sm:w-[416px] sm:h-[864px] sm:max-h-[93vh] bg-alabaster dark:bg-nightBg sm:rounded-[44px] sm:border-[8px] sm:border-[#242725] dark:sm:border-[#272B29] sm:shadow-device flex flex-col overflow-hidden transition-colors duration-500">
+
+    <!-- Status Bar (Desktop Preview Realism) -->
+    <div class="hidden sm:flex items-center justify-between px-7 pt-3 pb-1 text-[11px] font-medium text-charcoal/70 dark:text-[#ECEBE6]/60 select-none shrink-0">
+      <span id="status-clock">9:41</span>
+      <div class="w-20 h-4 bg-[#242725] rounded-full"></div>
+      <div class="flex items-center gap-1.5">
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3C7.46 3 3.34 4.78.29 7.67c-.18.18-.29.43-.29.71 0 .28.11.53.29.71l11 11c.39.39 1.02.39 1.41 0l11-11c.18-.18.29-.43.29-.71 0-.28-.11-.53-.29-.71C20.66 4.78 16.54 3 12 3z"/></svg>
+        <div class="w-5 h-2.5 border border-current rounded-[3px] p-[1px] flex items-center">
+          <div class="w-full h-full bg-current rounded-[1px]"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- =====================================================================
+         STICKY HORIZONTAL TOP NAVIGATION BAR
+    ====================================================================== -->
+    <header class="sticky top-0 z-30 bg-alabaster/90 dark:bg-nightBg/90 backdrop-blur-md border-b border-sand/80 dark:border-nightBorder px-4 pt-3.5 pb-3 shrink-0 transition-colors duration-500">
+      <div class="flex items-center justify-between mb-3 px-1">
+        <button onclick="switchTab('home')" class="flex items-center gap-2 group focus:outline-none">
+          <span class="w-2.5 h-2.5 rounded-full bg-sage group-hover:scale-125 transition-transform"></span>
+          <span class="font-serif text-[23px] tracking-tight font-normal text-charcoal dark:text-[#F4F3EF]">kalm</span>
+          <span class="font-nepali text-[12px] text-sageDark/80 dark:text-sage/85 mt-0.5">शान्ति</span>
+        </button>
+
+        <div class="flex items-center gap-1.5">
+          <!-- Global English / Nepali Language Toggle -->
+          <button id="lang-toggle-btn" onclick="toggleLanguage()" title="Switch English / नेपाली" class="px-2.5 py-1.5 rounded-full bg-charcoal text-alabaster dark:bg-sage dark:text-white text-[11px] font-semibold tracking-wide hover:opacity-90 active:scale-95 transition-all">
+            EN / ने
+          </button>
+
+          <!-- Nepali / BS Date Pill -->
+          <button onclick="toggleNepaliCalendarModal()" title="Nepali Bikram Sambat & Wisdom" class="hidden xs:inline-flex px-2.5 py-1.5 rounded-full bg-sandLight/90 dark:bg-nightCard border border-sand dark:border-nightBorder text-[11px] font-nepali font-medium text-charcoal/80 dark:text-[#ECEBE6]/85 hover:border-sage/50 transition-colors">
+            <span id="bs-date-pill">२०८३ मंसिर २४</span>
+          </button>
+
+          <!-- Mindful Minutes Streak Badge -->
+          <button onclick="switchTab('journal')" title="Mindful streak" class="flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-sandLight/90 dark:bg-nightCard border border-sand dark:border-nightBorder text-[11.5px] font-medium text-charcoal/80 dark:text-[#ECEBE6]/80 hover:border-sage/50 transition-colors">
+            <svg class="w-3.5 h-3.5 text-sage" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386l-1.591 1.591M21 12h-2.25m-.386 6.364l-1.591-1.591M12 18.75V21m-4.773-4.227l-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z" />
+            </svg>
+            <span id="streak-counter">42m</span>
+          </button>
+
+          <!-- Dusk / Light Mode Toggle -->
+          <button id="theme-toggle" onclick="toggleTheme()" aria-label="Toggle theme" class="w-8 h-8 rounded-full bg-sandLight/90 dark:bg-nightCard border border-sand dark:border-nightBorder flex items-center justify-center text-charcoal/80 dark:text-[#ECEBE6]/80 hover:border-sage/50 transition-all active:scale-95">
+            <svg class="w-4 h-4 hidden dark:block text-amber-200/90" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+            </svg>
+            <svg class="w-4 h-4 block dark:hidden text-charcoal/75" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Horizontal Scrollable Top Navigation Bar -->
+      <nav aria-label="Primary Navigation" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+        <button data-tab="home" data-i18n="nav_home" onclick="switchTab('home')" class="nav-pill shrink-0 py-1.5 px-3.5 rounded-full text-[12.5px] font-medium transition-all duration-200 bg-charcoal text-alabaster dark:bg-sage dark:text-white shadow-sm">
+          Home
+        </button>
+        <button data-tab="himalaya" data-i18n="nav_himalaya" onclick="switchTab('himalaya')" class="nav-pill shrink-0 py-1.5 px-3.5 rounded-full text-[12.5px] font-medium transition-all duration-200 text-muted dark:text-[#9CA39F] hover:text-charcoal dark:hover:text-white hover:bg-sandLight/70 dark:hover:bg-nightCard">
+          Himalaya
+        </button>
+        <button data-tab="breathe" data-i18n="nav_breathe" onclick="switchTab('breathe')" class="nav-pill shrink-0 py-1.5 px-3.5 rounded-full text-[12.5px] font-medium transition-all duration-200 text-muted dark:text-[#9CA39F] hover:text-charcoal dark:hover:text-white hover:bg-sandLight/70 dark:hover:bg-nightCard">
+          Breathe
+        </button>
+        <button data-tab="sounds" onclick="switchTab('sounds')" class="nav-pill shrink-0 py-1.5 px-3.5 rounded-full text-[12.5px] font-medium transition-all duration-200 text-muted dark:text-[#9CA39F] hover:text-charcoal dark:hover:text-white hover:bg-sandLight/70 dark:hover:bg-nightCard flex items-center gap-1.5">
+          <span data-i18n="nav_sounds">Sounds</span>
+          <span id="nav-sound-dot" class="hidden w-1.5 h-1.5 rounded-full bg-sage animate-pulse"></span>
+        </button>
+        <button data-tab="sleep" data-i18n="nav_sleep" onclick="switchTab('sleep')" class="nav-pill shrink-0 py-1.5 px-3.5 rounded-full text-[12.5px] font-medium transition-all duration-200 text-muted dark:text-[#9CA39F] hover:text-charcoal dark:hover:text-white hover:bg-sandLight/70 dark:hover:bg-nightCard">
+          Sleep
+        </button>
+        <button data-tab="learn" data-i18n="nav_learn" onclick="switchTab('learn')" class="nav-pill shrink-0 py-1.5 px-3.5 rounded-full text-[12.5px] font-medium transition-all duration-200 text-muted dark:text-[#9CA39F] hover:text-charcoal dark:hover:text-white hover:bg-sandLight/70 dark:hover:bg-nightCard">
+          Learn
+        </button>
+        <button data-tab="alive" data-i18n="nav_alive" onclick="switchTab('alive')" class="nav-pill shrink-0 py-1.5 px-3.5 rounded-full text-[12.5px] font-medium transition-all duration-200 text-muted dark:text-[#9CA39F] hover:text-charcoal dark:hover:text-white hover:bg-sandLight/70 dark:hover:bg-nightCard">
+          Alive
+        </button>
+        <button data-tab="journal" data-i18n="nav_journal" onclick="switchTab('journal')" class="nav-pill shrink-0 py-1.5 px-3.5 rounded-full text-[12.5px] font-medium transition-all duration-200 text-muted dark:text-[#9CA39F] hover:text-charcoal dark:hover:text-white hover:bg-sandLight/70 dark:hover:bg-nightCard">
+          Journal
+        </button>
+      </nav>
+    </header>
+
+    <!-- =====================================================================
+         MAIN SCROLLABLE VIEWPORT CONTENT
+    ====================================================================== -->
+    <main id="main-scroll" class="flex-1 overflow-y-auto no-scrollbar px-5 pt-5 pb-32 space-y-6">
+
+      <!-- VIEW 1: HOMEPAGE SCREEN -->
+      <section id="view-home" class="space-y-6 transition-opacity duration-300">
+        <div class="flex items-start justify-between gap-2">
+          <div class="space-y-1">
+            <p id="greeting-date" class="text-[11.5px] uppercase tracking-[0.14em] text-muted dark:text-[#8E9691] font-medium">Wednesday, Dec 9</p>
+            <h1 id="greeting-title" class="font-serif text-[27px] leading-[1.2] font-light text-charcoal dark:text-[#F4F3EF]">
+              Namaste, <br/><span class="italic text-sageDark dark:text-sage">rest in quiet presence.</span>
+            </h1>
+          </div>
+          <button onclick="strikeSingingBowl()" title="Tap for 432Hz singing bowl chime" class="mt-1 w-10 h-10 rounded-2xl bg-sandLight dark:bg-nightCard border border-sand dark:border-nightBorder flex items-center justify-center text-lg hover:border-sage active:scale-90 transition-all shadow-xs">
+            🔔
+          </button>
+        </div>
+
+        <!-- Mood Check-in -->
+        <div class="space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span data-i18n="mood_question" class="text-xs font-medium text-muted dark:text-[#9CA39F]">How is your spirit feeling?</span>
+            <span id="mood-feedback" class="text-[11.5px] text-sageDark dark:text-sage font-medium opacity-0 transition-opacity duration-300">Noted gently</span>
+          </div>
+          <div class="grid grid-cols-5 gap-1.5" id="mood-selector">
+            <button onclick="selectMood('Calm', this)" class="mood-btn flex flex-col items-center justify-center py-2.5 px-1 rounded-2xl bg-sandLight/75 dark:bg-nightCard border border-sand dark:border-nightBorder hover:border-sage transition-all active:scale-95">
+              <span class="text-base mb-1">🌿</span>
+              <span data-i18n="mood_calm" class="text-[11px] font-medium">Calm</span>
+            </button>
+            <button onclick="selectMood('Anxious', this)" class="mood-btn flex flex-col items-center justify-center py-2.5 px-1 rounded-2xl bg-sandLight/75 dark:bg-nightCard border border-sand dark:border-nightBorder hover:border-sage transition-all active:scale-95">
+              <span class="text-base mb-1">🌊</span>
+              <span data-i18n="mood_anxious" class="text-[11px] font-medium">Anxious</span>
+            </button>
+            <button onclick="selectMood('Restless', this)" class="mood-btn flex flex-col items-center justify-center py-2.5 px-1 rounded-2xl bg-sandLight/75 dark:bg-nightCard border border-sand dark:border-nightBorder hover:border-sage transition-all active:scale-95">
+              <span class="text-base mb-1">🍃</span>
+              <span data-i18n="mood_restless" class="text-[11px] font-medium">Restless</span>
+            </button>
+            <button onclick="selectMood('Tired', this)" class="mood-btn flex flex-col items-center justify-center py-2.5 px-1 rounded-2xl bg-sandLight/75 dark:bg-nightCard border border-sand dark:border-nightBorder hover:border-sage transition-all active:scale-95">
+              <span class="text-base mb-1">🌙</span>
+              <span data-i18n="mood_tired" class="text-[11px] font-medium">Tired</span>
+            </button>
+            <button onclick="selectMood('Grounded', this)" class="mood-btn flex flex-col items-center justify-center py-2.5 px-1 rounded-2xl bg-sandLight/75 dark:bg-nightCard border border-sand dark:border-nightBorder hover:border-sage transition-all active:scale-95">
+              <span class="text-base mb-1">⛰️</span>
+              <span data-i18n="mood_grounded" class="text-[11px] font-medium">Grounded</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Featured Himalayan Stillness Hero Card -->
+        <div class="relative overflow-hidden rounded-[28px] bg-gradient-to-br from-[#DCE3DE] via-[#E8E4D9] to-[#D4DDD7] dark:from-[#242D28] dark:via-[#202422] dark:to-[#1A221E] p-6 border border-sage/25 dark:border-nightBorder shadow-soft">
+          <svg class="absolute inset-x-0 bottom-0 w-full h-32 text-sage/20 dark:text-sage/15 pointer-events-none" viewBox="0 0 400 120" preserveAspectRatio="none" fill="currentColor">
+            <path d="M0,120 L0,85 L65,38 L125,75 L195,20 L270,72 L335,34 L400,78 L400,120 Z" />
+            <path d="M0,120 L0,98 L95,55 L175,92 L255,44 L340,86 L400,62 L400,120 Z" opacity="0.65" />
+          </svg>
+
+          <div class="relative z-10 space-y-4">
+            <div class="flex items-center justify-between">
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/75 dark:bg-black/30 backdrop-blur-sm text-[11px] font-medium text-charcoal dark:text-[#ECEBE6]">
+                <span class="w-1.5 h-1.5 rounded-full bg-sage"></span>
+                <span data-i18n="hero_badge">Himalayan Stillness</span>
+              </span>
+              <span class="text-xs font-medium text-charcoal/70 dark:text-[#ECEBE6]/70">12 min</span>
+            </div>
+
+            <div class="space-y-1.5 max-w-[90%]">
+              <h2 data-i18n="hero_title" class="font-serif text-[23px] leading-snug text-charcoal dark:text-[#F4F3EF]">Dawn Above Annapurna</h2>
+              <p data-i18n="hero_desc" class="text-[13px] leading-relaxed text-charcoal/75 dark:text-[#ECEBE6]/75">
+                Anchor into high-altitude stillness with crisp alpine wind and resonant temple bowls.
+              </p>
+            </div>
+
+            <div class="pt-1 flex items-center gap-2.5">
+              <button onclick="launchMeditationById('annapurna')" class="inline-flex items-center gap-2 px-5 py-3 rounded-full bg-charcoal dark:bg-sage text-alabaster dark:text-white text-[13px] font-medium shadow-sm hover:opacity-95 active:scale-[0.98] transition-all">
+                <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                <span data-i18n="hero_cta">Begin Ritual</span>
+              </button>
+              <button onclick="switchTab('himalaya')" data-i18n="hero_secondary" class="px-4 py-3 rounded-full bg-white/65 dark:bg-white/10 text-[12px] font-medium text-charcoal dark:text-[#ECEBE6] hover:bg-white/90 dark:hover:bg-white/15 transition-colors">
+                7 Meditations
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Daily Nepali Wisdom Banner -->
+        <div onclick="cycleNepaliWisdom()" class="cursor-pointer p-4 rounded-3xl bg-sandLight/85 dark:bg-nightCard border border-sand dark:border-nightBorder hover:border-sage/50 transition-all space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span data-i18n="wisdom_header" class="text-[10.5px] uppercase tracking-[0.14em] text-sageDark dark:text-sage font-semibold">Nepali Subhashita • Daily Wisdom</span>
+            <span data-i18n="wisdom_tap" class="text-[11px] text-muted">Tap for next ↻</span>
+          </div>
+          <p id="wisdom-nepali" class="font-nepali text-[15px] font-medium text-charcoal dark:text-[#F4F3EF]">“मन शान्त भए संसार सुन्दर देखिन्छ।”</p>
+          <p id="wisdom-english" class="text-[12.5px] italic text-muted dark:text-[#9CA39F]">“When the mind is quiet, the whole world appears luminous.”</p>
+        </div>
+
+        <!-- Quick-Start Sanctuary Shortcuts -->
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 data-i18n="quick_title" class="text-[14px] font-medium text-charcoal dark:text-[#ECEBE6]">Sanctuary Shortcuts</h3>
+            <button onclick="switchTab('learn')" data-i18n="quick_learn_link" class="text-[12px] text-sageDark dark:text-sage font-medium hover:underline">Learn Practices →</button>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <button onclick="launchMeditationById('phewa')" class="p-3.5 rounded-2xl bg-sandLight/75 dark:bg-nightCard border border-sand dark:border-nightBorder hover:border-sage/60 transition-all text-left space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-lg">🌅</span>
+                <span class="text-[11px] text-muted">6 min</span>
+              </div>
+              <div>
+                <p data-i18n="sc_morning_title" class="text-[13.5px] font-medium">Phewa Lake Mist</p>
+                <p data-i18n="sc_morning_sub" class="text-[11px] text-muted dark:text-[#8E9691]">Morning clarity</p>
+              </div>
+            </button>
+
+            <button onclick="switchTab('sleep')" class="p-3.5 rounded-2xl bg-sandLight/75 dark:bg-nightCard border border-sand dark:border-nightBorder hover:border-sage/60 transition-all text-left space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-lg">🌙</span>
+                <span class="text-[11px] text-muted">Sleep</span>
+              </div>
+              <div>
+                <p data-i18n="sc_sleep_title" class="text-[13.5px] font-medium">Sleep Sanctuary</p>
+                <p data-i18n="sc_sleep_sub" class="text-[11px] text-muted dark:text-[#8E9691]">Brown noise & stories</p>
+              </div>
+            </button>
+
+            <button onclick="switchTab('learn')" class="p-3.5 rounded-2xl bg-sandLight/75 dark:bg-nightCard border border-sand dark:border-nightBorder hover:border-sage/60 transition-all text-left space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-lg">🕉️</span>
+                <span class="text-[11px] text-muted">108 & Guides</span>
+              </div>
+              <div>
+                <p data-i18n="sc_learn_title" class="text-[13.5px] font-medium">Mindful Learn</p>
+                <p data-i18n="sc_learn_sub" class="text-[11px] text-muted dark:text-[#8E9691]">Chants, Mala & science</p>
+              </div>
+            </button>
+
+            <button onclick="switchTab('alive')" class="p-3.5 rounded-2xl bg-sandLight/75 dark:bg-nightCard border border-sand dark:border-nightBorder hover:border-sage/60 transition-all text-left space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-lg">🫀</span>
+                <span class="text-[11px] text-muted">Somatic</span>
+              </div>
+              <div>
+                <p data-i18n="sc_alive_title" class="text-[13.5px] font-medium">Alive Presence</p>
+                <p data-i18n="sc_alive_sub" class="text-[11px] text-muted dark:text-[#8E9691]">Body scan & 5-4-3-2-1</p>
+              </div>
+            </button>
+          </div>
+        </div>
+
+        <!-- Take Kalm with you: Android APK, Windows app, install from the browser -->
+        <div id="get-app" class="space-y-2.5 pt-1">
+          <span data-i18n="dl_title" class="block text-xs font-medium text-muted dark:text-[#9CA39F]">Take Kalm with you</span>
+          <div class="grid grid-cols-2 gap-2">
+            <a id="dl-android" href="https://github.com/kartproduction/kalm/releases/latest/download/Kalm.apk" class="block p-3.5 rounded-2xl bg-sandLight/75 dark:bg-nightCard border border-sand dark:border-nightBorder hover:border-sage/60 transition-all text-left space-y-2">
+              <span class="text-lg">📱</span>
+              <div>
+                <p data-i18n="dl_android" class="text-[13.5px] font-medium">Android app</p>
+                <p data-i18n="dl_android_sub" class="text-[11px] text-muted dark:text-[#8E9691]">Download the APK</p>
+              </div>
+            </a>
+            <a id="dl-windows" href="https://github.com/kartproduction/kalm/releases/latest/download/Kalm-Windows.exe" class="block p-3.5 rounded-2xl bg-sandLight/75 dark:bg-nightCard border border-sand dark:border-nightBorder hover:border-sage/60 transition-all text-left space-y-2">
+              <span class="text-lg">💻</span>
+              <div>
+                <p data-i18n="dl_windows" class="text-[13.5px] font-medium">Windows app</p>
+                <p data-i18n="dl_windows_sub" class="text-[11px] text-muted dark:text-[#8E9691]">Download for PC</p>
+              </div>
+            </a>
+          </div>
+          <button id="dl-install" type="button" style="display:none" data-i18n="dl_install" class="w-full py-3 rounded-2xl bg-charcoal text-alabaster dark:bg-sage dark:text-white text-[13px] font-semibold hover:opacity-90 active:scale-95 transition-all">Install from this browser</button>
+          <p data-i18n="dl_note" class="text-[11px] leading-relaxed text-muted dark:text-[#8E9691]">Android: allow “install unknown apps” when asked. Windows may say “unknown publisher”: choose More info, then Run anyway.</p>
+        </div>
+      </section>
+
+      <!-- VIEW 2: HIMALAYA SANCTUARY & 7 GUIDED MEDITATIONS -->
+      <section id="view-himalaya" class="hidden space-y-5">
+        <div class="flex items-end justify-between">
+          <div class="space-y-1">
+            <h2 data-i18n="him_title" class="font-serif text-[26px] font-light text-charcoal dark:text-[#F4F3EF]">Himalaya Sanctuary</h2>
+            <p data-i18n="him_sub" class="text-[13px] text-muted dark:text-[#9CA39F]">Altitude stillness & 7 guided meditations.</p>
+          </div>
+          <span class="px-2.5 py-1 rounded-full bg-sage/15 text-sageDark dark:text-sage text-[11px] font-mono">5,364m</span>
+        </div>
+
+        <!-- Interactive Time-of-Day Altitude Sky Scene -->
+        <div id="himalaya-canvas" class="relative overflow-hidden rounded-[28px] h-52 p-5 flex flex-col justify-between border border-sage/25 transition-all duration-700 bg-gradient-to-b from-[#D7E3DF] via-[#EDE7DA] to-[#D8DDD5] dark:from-[#1B2428] dark:via-[#232927] dark:to-[#181D1B]">
+          <div class="relative z-10 flex items-center justify-between">
+            <div class="flex items-center gap-1 bg-white/65 dark:bg-black/35 backdrop-blur-md p-1 rounded-full">
+              <button onclick="setHimalayaSky('dawn')" data-sky="dawn" data-i18n="sky_dawn" class="sky-btn px-2.5 py-1 rounded-full text-[11px] font-medium bg-charcoal text-white dark:bg-sage transition-all">Dawn</button>
+              <button onclick="setHimalayaSky('noon')" data-sky="noon" data-i18n="sky_noon" class="sky-btn px-2.5 py-1 rounded-full text-[11px] font-medium text-charcoal/75 dark:text-white/75 transition-all">Noon</button>
+              <button onclick="setHimalayaSky('dusk')" data-sky="dusk" data-i18n="sky_dusk" class="sky-btn px-2.5 py-1 rounded-full text-[11px] font-medium text-charcoal/75 dark:text-white/75 transition-all">Dusk</button>
+              <button onclick="setHimalayaSky('night')" data-sky="night" data-i18n="sky_night" class="sky-btn px-2.5 py-1 rounded-full text-[11px] font-medium text-charcoal/75 dark:text-white/75 transition-all">Starlight</button>
+            </div>
+            <span id="sky-ambient-label" class="text-[11px] font-medium text-charcoal/75 dark:text-white/75">Alpenglow</span>
+          </div>
+
+          <div id="himalaya-orb" class="absolute right-10 top-12 w-12 h-12 rounded-full bg-amber-200/80 shadow-[0_0_35px_rgba(253,230,138,0.8)] transition-all duration-700"></div>
+
+          <svg class="absolute inset-x-0 bottom-0 w-full h-36 pointer-events-none" viewBox="0 0 400 140" preserveAspectRatio="none">
+            <path d="M0,140 L0,90 L55,48 L115,82 L185,22 L255,78 L325,36 L400,84 L400,140 Z" fill="rgba(124, 144, 130, 0.32)" />
+            <path d="M185,22 L166,42 L178,40 L185,48 L194,39 L204,43 Z" fill="rgba(255, 255, 255, 0.72)" />
+            <path d="M325,36 L309,53 L320,51 L326,57 L336,50 Z" fill="rgba(255, 255, 255, 0.65)" />
+            <path d="M0,140 L0,108 L85,68 L165,104 L245,58 L335,98 L400,72 L400,140 Z" fill="rgba(72, 88, 78, 0.45)" />
+          </svg>
+
+          <div class="relative z-10 flex items-center justify-between pt-2">
+            <div>
+              <p data-i18n="bowl_title" class="font-serif text-[18px] text-charcoal dark:text-[#F4F3EF]">Tibetan Singing Bowl</p>
+              <p data-i18n="bowl_sub" class="text-[11.5px] text-charcoal/75 dark:text-[#ECEBE6]/75">Tap bowl to strike 432Hz bell</p>
+            </div>
+            <button id="singing-bowl-btn" onclick="strikeSingingBowl()" class="relative w-14 h-14 rounded-full bg-gradient-to-br from-amber-200 via-amber-400/90 to-amber-600/80 text-charcoal shadow-float flex items-center justify-center active:scale-90 transition-transform">
+              <span id="bowl-ripple-container" class="absolute inset-0 rounded-full pointer-events-none"></span>
+              <svg class="w-7 h-7 text-charcoal/85" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="M4 11c0 4.418 3.582 8 8 8s8-3.582 8-8H4z"/>
+                <path d="M3 11h18M9 21h6"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Interval Meditation Bell Timer -->
+        <div class="p-4 rounded-3xl bg-sandLight/80 dark:bg-nightCard border border-sand dark:border-nightBorder space-y-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 data-i18n="bell_timer_title" class="text-[14px] font-medium">Silent Meditation Interval Bell</h3>
+              <p data-i18n="bell_timer_sub" class="text-[11.5px] text-muted dark:text-[#8E9691]">Chimes softly during unguided sitting</p>
+            </div>
+            <span id="interval-bell-status" class="text-[11.5px] font-mono text-sageDark dark:text-sage">Off</span>
+          </div>
+          <div class="grid grid-cols-4 gap-2">
+            <button onclick="setIntervalBell(0, this)" class="bell-int-btn py-2 rounded-xl text-xs font-medium bg-charcoal text-white dark:bg-sage">Off</button>
+            <button onclick="setIntervalBell(1, this)" class="bell-int-btn py-2 rounded-xl text-xs font-medium bg-white/70 dark:bg-nightBg border border-sand dark:border-nightBorder">1 min</button>
+            <button onclick="setIntervalBell(3, this)" class="bell-int-btn py-2 rounded-xl text-xs font-medium bg-white/70 dark:bg-nightBg border border-sand dark:border-nightBorder">3 min</button>
+            <button onclick="setIntervalBell(5, this)" class="bell-int-btn py-2 rounded-xl text-xs font-medium bg-white/70 dark:bg-nightBg border border-sand dark:border-nightBorder">5 min</button>
+          </div>
+        </div>
+
+        <!-- 7 Guided Meditations Library -->
+        <div class="space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h3 data-i18n="med_lib_title" class="text-[14px] font-medium text-charcoal dark:text-[#ECEBE6]">Guided Meditations (7 Sessions)</h3>
+            <span class="text-[11px] text-muted">EN / ने</span>
+          </div>
+          <div id="meditations-library-list" class="space-y-2.5"></div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: GUIDED BREATHE VISUALIZER -->
+      <section id="view-breathe" class="hidden space-y-5">
+        <div class="flex items-center justify-between">
+          <div class="space-y-0.5">
+            <h2 data-i18n="breathe_title" class="font-serif text-[26px] font-light text-charcoal dark:text-[#F4F3EF]">Guided Breath</h2>
+            <p data-i18n="breathe_sub" class="text-[12.5px] text-muted dark:text-[#9CA39F]">Pranayama & nervous system regulation.</p>
+          </div>
+          <button id="breath-chime-toggle" onclick="toggleBreathChimes()" class="px-3 py-1.5 rounded-full bg-sage/15 text-sageDark dark:text-sage text-[11.5px] font-medium flex items-center gap-1.5">
+            <span>🔔 Cues On</span>
+          </button>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="setBreathPattern('box')" data-pattern="box" class="pattern-btn py-2 px-3 rounded-2xl text-[12px] font-medium bg-charcoal text-alabaster dark:bg-sage dark:text-white transition-all text-left">
+            <span data-i18n="pat_box" class="block">Box Breath</span>
+            <span class="text-[10.5px] opacity-75">4s • 4s • 4s • 4s</span>
+          </button>
+          <button onclick="setBreathPattern('478')" data-pattern="478" class="pattern-btn py-2 px-3 rounded-2xl text-[12px] font-medium bg-sandLight dark:bg-nightCard text-muted dark:text-[#9CA39F] border border-sand dark:border-nightBorder transition-all text-left">
+            <span data-i18n="pat_478" class="block text-charcoal dark:text-[#ECEBE6]">4-7-8 Deep Relax</span>
+            <span class="text-[10.5px] opacity-75">4s • 7s • 8s</span>
+          </button>
+          <button onclick="setBreathPattern('coherent')" data-pattern="coherent" class="pattern-btn py-2 px-3 rounded-2xl text-[12px] font-medium bg-sandLight dark:bg-nightCard text-muted dark:text-[#9CA39F] border border-sand dark:border-nightBorder transition-all text-left">
+            <span data-i18n="pat_coherent" class="block text-charcoal dark:text-[#ECEBE6]">Coherent Heart</span>
+            <span class="text-[10.5px] opacity-75">5.5s In • 5.5s Out</span>
+          </button>
+          <button onclick="setBreathPattern('nadi')" data-pattern="nadi" class="pattern-btn py-2 px-3 rounded-2xl text-[12px] font-medium bg-sandLight dark:bg-nightCard text-muted dark:text-[#9CA39F] border border-sand dark:border-nightBorder transition-all text-left">
+            <span data-i18n="pat_nadi" class="block text-charcoal dark:text-[#ECEBE6]">Nadi Shodhana</span>
+            <span class="text-[10.5px] opacity-75">Alternate Nostril</span>
+          </button>
+        </div>
+
+        <div class="relative flex items-center justify-center h-64 my-1">
+          <div id="breath-halo" class="absolute w-60 h-60 rounded-full bg-sage/10 transition-transform ease-in-out" style="transform: scale(0.72); transition-duration: 4000ms;"></div>
+          <div id="breath-ring" class="absolute w-48 h-48 rounded-full border border-sage/35 bg-sage/15 transition-transform ease-in-out" style="transform: scale(0.72); transition-duration: 4000ms;"></div>
+          <div id="breath-core" class="relative z-10 w-36 h-36 rounded-full bg-gradient-to-br from-sage to-sageDark text-white shadow-float flex flex-col items-center justify-center text-center p-3 transition-transform ease-in-out" style="transform: scale(0.75); transition-duration: 4000ms;">
+            <span id="breath-phase" class="font-serif text-[20px] leading-tight">Ready</span>
+            <span id="breath-subphase" class="text-[10.5px] opacity-90 mt-0.5">Select rhythm</span>
+            <span id="breath-counter" class="text-[12px] opacity-85 mt-1 font-mono">--</span>
+          </div>
+        </div>
+
+        <div class="flex flex-col items-center space-y-3">
+          <div class="flex items-center gap-4 text-xs text-muted dark:text-[#9CA39F]">
+            <span><span data-i18n="breath_cycles_lbl">Cycles</span>: <strong id="breath-cycles" class="text-charcoal dark:text-white font-medium">0</strong></span>
+            <span>•</span>
+            <span><span data-i18n="breath_time_lbl">Time</span>: <strong id="breath-elapsed" class="text-charcoal dark:text-white font-medium">00:00</strong></span>
+          </div>
+
+          <div class="flex items-center gap-3">
+            <button id="breath-toggle-btn" onclick="toggleBreathing()" data-i18n="breath_start" class="px-8 py-3 rounded-full bg-charcoal dark:bg-sage text-alabaster dark:text-white text-[13.5px] font-medium shadow-soft hover:opacity-95 active:scale-95 transition-all">
+              Start Breathing
+            </button>
+            <button onclick="resetBreathing()" data-i18n="breath_reset" class="px-4 py-3 rounded-full bg-sandLight dark:bg-nightCard border border-sand dark:border-nightBorder text-[13px] font-medium text-charcoal dark:text-[#ECEBE6] hover:border-sage transition-colors">
+              Reset
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 4: AMBIENT & SLEEP SOUNDSCAPE MIXER -->
+      <section id="view-sounds" class="hidden space-y-5">
+        <div class="flex items-end justify-between">
+          <div class="space-y-1">
+            <h2 data-i18n="sounds_title" class="font-serif text-[26px] font-light text-charcoal dark:text-[#F4F3EF]">Soundscapes</h2>
+            <p data-i18n="sounds_sub" class="text-[13px] text-muted dark:text-[#9CA39F]">Blend 9 synthesized nature & sleep textures.</p>
+          </div>
+          <button onclick="stopAllSounds()" data-i18n="sounds_mute_all" class="px-3 py-1.5 rounded-full bg-sandLight dark:bg-nightCard border border-sand dark:border-nightBorder text-[11.5px] font-medium text-muted hover:text-charcoal dark:hover:text-white transition-colors">
+            Mute All
+          </button>
+        </div>
+
+        <div class="p-3.5 rounded-2xl bg-sandLight/80 dark:bg-nightCard border border-sand dark:border-nightBorder flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="text-sm">⏳</span>
+            <span data-i18n="sleep_fade_lbl" class="text-[12px] font-medium">Sleep Fade:</span>
+            <span id="sleep-timer-remaining" class="text-[11.5px] font-mono text-sageDark dark:text-sage">Off</span>
+          </div>
+          <div class="flex items-center gap-1">
+            <button onclick="setSleepTimer(10)" class="sleep-btn px-2 py-1 rounded-lg text-[11px] bg-white/80 dark:bg-nightBg border border-sand dark:border-nightBorder hover:border-sage">10m</button>
+            <button onclick="setSleepTimer(20)" class="sleep-btn px-2 py-1 rounded-lg text-[11px] bg-white/80 dark:bg-nightBg border border-sand dark:border-nightBorder hover:border-sage">20m</button>
+            <button onclick="setSleepTimer(30)" class="sleep-btn px-2 py-1 rounded-lg text-[11px] bg-white/80 dark:bg-nightBg border border-sand dark:border-nightBorder hover:border-sage">30m</button>
+            <button onclick="setSleepTimer(60)" class="sleep-btn px-2 py-1 rounded-lg text-[11px] bg-white/80 dark:bg-nightBg border border-sand dark:border-nightBorder hover:border-sage">60m</button>
+          </div>
+        </div>
+
+        <div class="space-y-3" id="sound-mixer-list"></div>
+      </section>
+
+      <!-- VIEW 5: SLEEP SANCTUARY -->
+      <section id="view-sleep" class="hidden space-y-5">
+        <div class="flex items-end justify-between">
+          <div class="space-y-1">
+            <h2 data-i18n="sleep_title" class="font-serif text-[26px] font-light text-charcoal dark:text-[#F4F3EF]">Sleep Sanctuary</h2>
+            <p data-i18n="sleep_sub" class="text-[13px] text-muted dark:text-[#9CA39F]">Deep brown noise, night crickets & bedtime stories.</p>
+          </div>
+          <span class="text-xl">🌙</span>
+        </div>
+
+        <div class="space-y-2.5">
+          <h3 data-i18n="sleep_mixes_title" class="text-[14px] font-medium text-charcoal dark:text-[#ECEBE6]">One-Tap Sleep Mixes (30m Fade)</h3>
+          <div class="grid grid-cols-1 gap-2.5">
+            <button onclick="activateSleepMix(['brown', 'rain'], 30)" class="p-4 rounded-3xl bg-gradient-to-r from-[#23292D] to-[#1D2322] text-alabaster border border-white/10 flex items-center justify-between text-left hover:opacity-95 active:scale-[0.99] transition-all shadow-soft">
+              <div class="space-y-1">
+                <div class="flex items-center gap-2">
+                  <span class="text-base">🌧️</span>
+                  <span data-i18n="smix_1_title" class="font-serif text-[18px]">Monsoon Tin Roof & Brown Noise</span>
+                </div>
+                <p data-i18n="smix_1_sub" class="text-[11.5px] text-alabaster/70">Deep low-frequency cocoon + steady drizzle • 30m auto-fade</p>
+              </div>
+              <span class="w-9 h-9 rounded-full bg-sage/30 flex items-center justify-center text-xs">▶</span>
+            </button>
+
+            <button onclick="activateSleepMix(['crickets', 'wind', 'hearth'], 30)" class="p-4 rounded-3xl bg-sandLight/85 dark:bg-nightCard border border-sand dark:border-nightBorder flex items-center justify-between text-left hover:border-sage/60 transition-all">
+              <div class="space-y-1">
+                <div class="flex items-center gap-2">
+                  <span class="text-base">🦗</span>
+                  <span data-i18n="smix_2_title" class="font-serif text-[18px] text-charcoal dark:text-[#F4F3EF]">Himalayan Night Camp</span>
+                </div>
+                <p data-i18n="smix_2_sub" class="text-[11.5px] text-muted dark:text-[#8E9691]">Night crickets, gentle ridge wind & warm hearth • 30m fade</p>
+              </div>
+              <span class="w-9 h-9 rounded-full bg-sage/15 text-sageDark dark:text-sage flex items-center justify-center text-xs">▶</span>
+            </button>
+
+            <button onclick="activateSleepMix(['delta', 'pink'], 45)" class="p-4 rounded-3xl bg-sandLight/85 dark:bg-nightCard border border-sand dark:border-nightBorder flex items-center justify-between text-left hover:border-sage/60 transition-all">
+              <div class="space-y-1">
+                <div class="flex items-center gap-2">
+                  <span class="text-base">🌌</span>
+                  <span data-i18n="smix_3_title" class="font-serif text-[18px] text-charcoal dark:text-[#F4F3EF]">432Hz Delta Waves & Pink Noise</span>
+                </div>
+                <p data-i18n="smix_3_sub" class="text-[11.5px] text-muted dark:text-[#8E9691]">Slow hum for uninterrupted deep sleep • 45m fade</p>
+              </div>
+              <span class="w-9 h-9 rounded-full bg-sage/15 text-sageDark dark:text-sage flex items-center justify-center text-xs">▶</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="space-y-2.5">
+          <h3 data-i18n="sleep_stories_title" class="text-[14px] font-medium text-charcoal dark:text-[#ECEBE6]">Bedtime Sleep Journeys</h3>
+          <div id="sleep-stories-list" class="space-y-2.5"></div>
+        </div>
+
+        <div class="p-4 rounded-3xl bg-sage/15 border border-sage/30 flex items-center justify-between gap-3">
+          <div>
+            <p data-i18n="sleep_breath_title" class="text-[13.5px] font-medium text-charcoal dark:text-[#F4F3EF]">Can't fall asleep?</p>
+            <p data-i18n="sleep_breath_sub" class="text-[11.5px] text-muted dark:text-[#9CA39F]">Try 4 cycles of 4-7-8 breathing to slow heart rate.</p>
+          </div>
+          <button onclick="switchTab('breathe'); setBreathPattern('478');" data-i18n="sleep_breath_btn" class="shrink-0 px-4 py-2 rounded-full bg-charcoal dark:bg-sage text-white text-xs font-medium">
+            4-7-8 Breath
+          </button>
+        </div>
+      </section>
+
+      <!-- VIEW 6: LEARN — CHANTS & 108 COUNTER, GUIDES & NEPALI GLOSSARY -->
+      <section id="view-learn" class="hidden space-y-5">
+        <div class="space-y-1">
+          <h2 data-i18n="learn_title" class="font-serif text-[26px] font-light text-charcoal dark:text-[#F4F3EF]">Learn & Wisdom</h2>
+          <p data-i18n="learn_sub" class="text-[13px] text-muted dark:text-[#9CA39F]">108 Japa Mala chants, breathwork science, Vipassana & Nepali roots.</p>
+        </div>
+
+        <!-- 🕉️ CHANTS & 108 JAPA MALA COUNTER -->
+        <div class="p-4 sm:p-5 rounded-[28px] bg-gradient-to-br from-sandLight/95 via-sandLight/80 to-sageLight/55 dark:from-nightCard dark:via-nightCard dark:to-[#1C2420] border border-sand dark:border-nightBorder shadow-soft space-y-4">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <h3 data-i18n="chants_108_title" class="font-serif text-[20px] text-charcoal dark:text-[#F4F3EF]">🕉️ Chants & 108 Counter</h3>
+              <p data-i18n="chants_108_sub" class="text-[11.5px] text-muted dark:text-[#9CA39F]">Tap bead to chant 108 mala rounds mindfully</p>
+            </div>
+            <span id="mala-rounds-badge" class="px-2.5 py-1 rounded-full bg-sage/20 text-sageDark dark:text-sage text-[11px] font-semibold shrink-0">0 Rounds</span>
+          </div>
+
+          <!-- 5 Chant Selector Pills -->
+          <div id="chant-selector-pills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
+
+          <!-- Active Chant Display Card -->
+          <div class="p-3.5 rounded-2xl bg-white/80 dark:bg-nightBg/80 border border-sage/25 space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span id="active-chant-translit" class="text-[13.5px] font-semibold text-charcoal dark:text-[#F4F3EF]">Om</span>
+              <span id="active-chant-guide-badge" class="text-[10.5px] uppercase tracking-wider text-sageDark dark:text-sage font-medium">Primordial Sound</span>
+            </div>
+            <p id="active-chant-devanagari" class="font-nepali text-[22px] font-semibold text-sageDark dark:text-sage leading-snug">ॐ</p>
+            <p id="active-chant-meaning" class="text-[12px] leading-relaxed text-charcoal/85 dark:text-[#ECEBE6]/85"></p>
+            <p id="active-chant-prompt" class="text-[11.5px] italic text-muted dark:text-[#9CA39F]"></p>
+          </div>
+
+          <!-- Interactive 108 Bead Tap Counter -->
+          <div class="flex flex-col items-center py-1 space-y-3">
+            <button id="mala-bead-btn" onclick="incrementMalaBead()" aria-label="Tap to count mala bead" class="relative w-32 h-32 flex items-center justify-center group focus:outline-none active:scale-95 transition-transform">
+              <svg class="w-32 h-32 -rotate-90" viewBox="0 0 120 120">
+                <circle cx="60" cy="60" r="52" fill="none" stroke="currentColor" stroke-width="6" class="text-sand dark:text-nightBorder" />
+                <circle id="mala-progress-ring" cx="60" cy="60" r="52" fill="none" stroke="#7C9082" stroke-width="6" stroke-linecap="round" stroke-dasharray="326.73" stroke-dashoffset="326.73" class="transition-all duration-200" />
+              </svg>
+              <div class="absolute inset-3 rounded-full bg-gradient-to-br from-sage to-sageDark text-white shadow-float flex flex-col items-center justify-center">
+                <span id="mala-count-display" class="font-serif text-[30px] leading-none font-normal">0</span>
+                <span class="text-[10px] uppercase tracking-widest opacity-85 mt-1">/ 108</span>
+              </div>
+            </button>
+
+            <p id="mala-milestone-status" class="text-[11.5px] font-medium text-sageDark dark:text-sage text-center">0 of 108 beads chanted</p>
+
+            <!-- Quarter-Mala (27th Bead) & 108 Milestones -->
+            <div class="w-full grid grid-cols-4 gap-1.5 text-center text-[10.5px] font-mono">
+              <div id="q-milestone-27" class="py-1 rounded-lg bg-white/60 dark:bg-nightBg/60 text-muted">27 • ¼</div>
+              <div id="q-milestone-54" class="py-1 rounded-lg bg-white/60 dark:bg-nightBg/60 text-muted">54 • ½</div>
+              <div id="q-milestone-81" class="py-1 rounded-lg bg-white/60 dark:bg-nightBg/60 text-muted">81 • ¾</div>
+              <div id="q-milestone-108" class="py-1 rounded-lg bg-white/60 dark:bg-nightBg/60 text-muted">108 • Mala</div>
+            </div>
+
+            <!-- Sound, Haptic, Undo & Reset Controls -->
+            <div class="w-full flex flex-wrap items-center justify-between gap-2 pt-1">
+              <div class="flex items-center gap-1.5">
+                <button id="mala-sound-btn" onclick="toggleMalaSound()" class="px-2.5 py-1.5 rounded-full bg-white/80 dark:bg-nightBg border border-sand dark:border-nightBorder text-[11px] font-medium hover:border-sage transition-colors">
+                  🔔 Bell On
+                </button>
+                <button id="mala-haptic-btn" onclick="toggleMalaHaptic()" class="px-2.5 py-1.5 rounded-full bg-white/80 dark:bg-nightBg border border-sand dark:border-nightBorder text-[11px] font-medium hover:border-sage transition-colors">
+                  〰️ Vibe On
+                </button>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button onclick="undoMalaBead()" data-i18n="mala_undo" class="px-3 py-1.5 rounded-full bg-white/80 dark:bg-nightBg border border-sand dark:border-nightBorder text-[11px] font-medium hover:border-sage transition-colors">
+                  Undo
+                </button>
+                <button onclick="resetMalaCounter()" data-i18n="breath_reset" class="px-3 py-1.5 rounded-full bg-white/80 dark:bg-nightBg border border-sand dark:border-nightBorder text-[11px] font-medium hover:border-sage transition-colors">
+                  Reset
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- All 5 Chants Reference Cards -->
+          <div id="chants-reference-list" class="space-y-2 pt-1"></div>
+        </div>
+
+        <!-- Category Filter Pills -->
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+          <button onclick="filterLearnCategory('all')" data-lcat="all" data-i18n="lcat_all" class="lcat-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-medium bg-charcoal text-white dark:bg-sage">All Guides</button>
+          <button onclick="filterLearnCategory('breath')" data-lcat="breath" data-i18n="lcat_breath" class="lcat-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-medium bg-sandLight dark:bg-nightCard border border-sand dark:border-nightBorder">Breath & Science</button>
+          <button onclick="filterLearnCategory('meditation')" data-lcat="meditation" data-i18n="lcat_med" class="lcat-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-medium bg-sandLight dark:bg-nightCard border border-sand dark:border-nightBorder">Meditation</button>
+          <button onclick="filterLearnCategory('sleep')" data-lcat="sleep" data-i18n="lcat_sleep" class="lcat-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-medium bg-sandLight dark:bg-nightCard border border-sand dark:border-nightBorder">Sleep & Rest</button>
+        </div>
+
+        <div id="learn-guides-list" class="space-y-3"></div>
+
+        <!-- Nepali Contemplative Glossary -->
+        <div class="p-4 rounded-3xl bg-sandLight/85 dark:bg-nightCard border border-sand dark:border-nightBorder space-y-3">
+          <h3 data-i18n="glossary_title" class="text-[14px] font-medium text-charcoal dark:text-[#ECEBE6]">Himalayan & Nepali Mindfulness Terms</h3>
+          <div class="grid grid-cols-2 gap-2 text-left">
+            <div class="p-3 rounded-2xl bg-white/75 dark:bg-nightBg/75 border border-sand dark:border-nightBorder">
+              <p class="font-nepali text-[14px] font-semibold text-sageDark dark:text-sage">शान्ति (Shanti)</p>
+              <p data-i18n="gloss_shanti" class="text-[11.5px] text-muted dark:text-[#9CA39F] mt-0.5">Inner peace beyond external circumstances.</p>
+            </div>
+            <div class="p-3 rounded-2xl bg-white/75 dark:bg-nightBg/75 border border-sand dark:border-nightBorder">
+              <p class="font-nepali text-[14px] font-semibold text-sageDark dark:text-sage">प्राण (Prana)</p>
+              <p data-i18n="gloss_prana" class="text-[11.5px] text-muted dark:text-[#9CA39F] mt-0.5">Vital life-force carried through conscious breath.</p>
+            </div>
+            <div class="p-3 rounded-2xl bg-white/75 dark:bg-nightBg/75 border border-sand dark:border-nightBorder">
+              <p class="font-nepali text-[14px] font-semibold text-sageDark dark:text-sage">विपश्यना (Vipassana)</p>
+              <p data-i18n="gloss_vipassana" class="text-[11.5px] text-muted dark:text-[#9CA39F] mt-0.5">Seeing reality clearly, moment by moment.</p>
+            </div>
+            <div class="p-3 rounded-2xl bg-white/75 dark:bg-nightBg/75 border border-sand dark:border-nightBorder">
+              <p class="font-nepali text-[14px] font-semibold text-sageDark dark:text-sage">करुणा (Karuna)</p>
+              <p data-i18n="gloss_karuna" class="text-[11.5px] text-muted dark:text-[#9CA39F] mt-0.5">Gentle compassion for oneself and all beings.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 7: ALIVE — SOMATIC & LIVING PRESENCE -->
+      <section id="view-alive" class="hidden space-y-6">
+        <div class="space-y-1">
+          <div class="flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-sage animate-ping"></span>
+            <span class="text-[11px] uppercase tracking-[0.15em] text-sageDark dark:text-sage font-semibold">Alive • Somatic Presence</span>
+          </div>
+          <h2 data-i18n="alive_title" class="font-serif text-[26px] font-light text-charcoal dark:text-[#F4F3EF]">Inhabit Your Body</h2>
+          <p data-i18n="alive_sub" class="text-[13px] text-muted dark:text-[#9CA39F]">Release stored tension and anchor into sensory awareness.</p>
+        </div>
+
+        <div class="p-5 rounded-3xl bg-sandLight/80 dark:bg-nightCard border border-sand dark:border-nightBorder space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 data-i18n="scan_title" class="text-[14px] font-medium">Somatic Body Scan</h3>
+            <span id="body-scan-progress" class="text-[11.5px] font-mono text-sageDark dark:text-sage">1 / 6</span>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2" id="body-regions-grid">
+            <button onclick="selectBodyRegion(0)" data-region="0" class="region-btn py-2 px-2.5 rounded-xl text-[12px] font-medium bg-charcoal text-white dark:bg-sage transition-all">Crown & Brow</button>
+            <button onclick="selectBodyRegion(1)" data-region="1" class="region-btn py-2 px-2.5 rounded-xl text-[12px] font-medium bg-white/75 dark:bg-nightBg border border-sand dark:border-nightBorder transition-all">Jaw & Throat</button>
+            <button onclick="selectBodyRegion(2)" data-region="2" class="region-btn py-2 px-2.5 rounded-xl text-[12px] font-medium bg-white/75 dark:bg-nightBg border border-sand dark:border-nightBorder transition-all">Shoulders</button>
+            <button onclick="selectBodyRegion(3)" data-region="3" class="region-btn py-2 px-2.5 rounded-xl text-[12px] font-medium bg-white/75 dark:bg-nightBg border border-sand dark:border-nightBorder transition-all">Chest & Heart</button>
+            <button onclick="selectBodyRegion(4)" data-region="4" class="region-btn py-2 px-2.5 rounded-xl text-[12px] font-medium bg-white/75 dark:bg-nightBg border border-sand dark:border-nightBorder transition-all">Hands & Palms</button>
+            <button onclick="selectBodyRegion(5)" data-region="5" class="region-btn py-2 px-2.5 rounded-xl text-[12px] font-medium bg-white/75 dark:bg-nightBg border border-sand dark:border-nightBorder transition-all">Feet & Earth</button>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-white/80 dark:bg-nightBg/80 border border-sage/25 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span id="somatic-region-title" class="font-serif text-[19px] text-charcoal dark:text-[#F4F3EF]">Crown & Brow</span>
+              <span class="w-2.5 h-2.5 rounded-full bg-sage animate-pulse"></span>
+            </div>
+            <p id="somatic-region-prompt" class="text-[13px] leading-relaxed text-charcoal/80 dark:text-[#ECEBE6]/80">
+              Soften the tiny muscles behind your forehead and around your eyes. Let your gaze rest gently without effort.
+            </p>
+            <div class="pt-1 flex justify-end">
+              <button onclick="nextBodyRegion()" data-i18n="scan_next" class="px-4 py-2 rounded-full bg-sage/20 text-sageDark dark:text-sage text-[12px] font-medium hover:bg-sage/30 transition-colors">
+                Release & Next →
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="p-5 rounded-3xl bg-sandLight/80 dark:bg-nightCard border border-sand dark:border-nightBorder space-y-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 data-i18n="sensory_title" class="text-[14px] font-medium">5-4-3-2-1 Sensory Anchor</h3>
+              <p data-i18n="sensory_sub" class="text-[11.5px] text-muted">Tap each sense as you notice it right now</p>
+            </div>
+            <button onclick="resetSensoryChecklist()" data-i18n="breath_reset" class="text-[11px] text-muted hover:text-charcoal dark:hover:text-white">Reset</button>
+          </div>
+
+          <div class="space-y-2" id="sensory-list">
+            <button onclick="toggleSensoryItem(this)" class="sensory-item w-full p-3 rounded-2xl bg-white/75 dark:bg-nightBg/75 border border-sand dark:border-nightBorder flex items-center justify-between text-left transition-all">
+              <span data-i18n="sen_5" class="text-[12.5px]"><strong>5</strong> things you can <em>see</em> around you</span>
+              <span class="check-circle w-5 h-5 rounded-full border border-sage flex items-center justify-center text-[11px] text-transparent">✓</span>
+            </button>
+            <button onclick="toggleSensoryItem(this)" class="sensory-item w-full p-3 rounded-2xl bg-white/75 dark:bg-nightBg/75 border border-sand dark:border-nightBorder flex items-center justify-between text-left transition-all">
+              <span data-i18n="sen_4" class="text-[12.5px]"><strong>4</strong> physical textures you can <em>feel</em></span>
+              <span class="check-circle w-5 h-5 rounded-full border border-sage flex items-center justify-center text-[11px] text-transparent">✓</span>
+            </button>
+            <button onclick="toggleSensoryItem(this)" class="sensory-item w-full p-3 rounded-2xl bg-white/75 dark:bg-nightBg/75 border border-sand dark:border-nightBorder flex items-center justify-between text-left transition-all">
+              <span data-i18n="sen_3" class="text-[12.5px]"><strong>3</strong> subtle sounds you can <em>hear</em></span>
+              <span class="check-circle w-5 h-5 rounded-full border border-sage flex items-center justify-center text-[11px] text-transparent">✓</span>
+            </button>
+            <button onclick="toggleSensoryItem(this)" class="sensory-item w-full p-3 rounded-2xl bg-white/75 dark:bg-nightBg/75 border border-sand dark:border-nightBorder flex items-center justify-between text-left transition-all">
+              <span data-i18n="sen_2" class="text-[12.5px]"><strong>2</strong> scents or qualities of the air you <em>smell</em></span>
+              <span class="check-circle w-5 h-5 rounded-full border border-sage flex items-center justify-center text-[11px] text-transparent">✓</span>
+            </button>
+            <button onclick="toggleSensoryItem(this)" class="sensory-item w-full p-3 rounded-2xl bg-white/75 dark:bg-nightBg/75 border border-sand dark:border-nightBorder flex items-center justify-between text-left transition-all">
+              <span data-i18n="sen_1" class="text-[12.5px]"><strong>1</strong> slow, nourishing breath you <em>taste & feel</em></span>
+              <span class="check-circle w-5 h-5 rounded-full border border-sage flex items-center justify-center text-[11px] text-transparent">✓</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="space-y-2.5">
+          <h3 data-i18n="micro_title" class="text-[13.5px] font-medium">60-Second Micro-Resets</h3>
+          <div class="grid grid-cols-3 gap-2">
+            <button onclick="startMicroReset('Neck Release', 'Gently tilt right ear toward right shoulder for 30s, then switch sides.')" class="p-3 rounded-2xl bg-sandLight/75 dark:bg-nightCard border border-sand dark:border-nightBorder hover:border-sage text-center space-y-1">
+              <span class="text-lg block">🦒</span>
+              <span class="text-[11.5px] font-medium block">Neck Ease</span>
+              <span class="text-[10px] text-muted block">60 sec</span>
+            </button>
+            <button onclick="startMicroReset('Shoulder Drop', 'Inhale shoulders up to ears, exhale and let them drop heavily away.')" class="p-3 rounded-2xl bg-sandLight/75 dark:bg-nightCard border border-sand dark:border-nightBorder hover:border-sage text-center space-y-1">
+              <span class="text-lg block">🌬️</span>
+              <span class="text-[11.5px] font-medium block">Shoulder Roll</span>
+              <span class="text-[10px] text-muted block">60 sec</span>
+            </button>
+            <button onclick="startMicroReset('20-20-20 Eye Rest', 'Look softly at an object 20 feet away and blink slowly to refresh tired eyes.')" class="p-3 rounded-2xl bg-sandLight/75 dark:bg-nightCard border border-sand dark:border-nightBorder hover:border-sage text-center space-y-1">
+              <span class="text-lg block">👁️</span>
+              <span class="text-[11.5px] font-medium block">Eye Rest</span>
+              <span class="text-[10px] text-muted block">20 sec</span>
+            </button>
+          </div>
+          <div id="micro-reset-banner" class="hidden p-4 rounded-2xl bg-sage/15 border border-sage/40 space-y-1.5">
+            <div class="flex items-center justify-between">
+              <span id="micro-reset-title" class="text-[13px] font-semibold text-sageDark dark:text-sage">Neck Release</span>
+              <span id="micro-reset-timer" class="text-xs font-mono font-semibold">01:00</span>
+            </div>
+            <p id="micro-reset-desc" class="text-[12px] text-charcoal/85 dark:text-[#ECEBE6]/85"></p>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 8: JOURNAL -->
+      <section id="view-journal" class="hidden space-y-5">
+        <div class="flex items-end justify-between">
+          <div class="space-y-1">
+            <h2 data-i18n="journal_title" class="font-serif text-[26px] font-light text-charcoal dark:text-[#F4F3EF]">Mindful Journal</h2>
+            <p data-i18n="journal_sub" class="text-[13px] text-muted dark:text-[#9CA39F]">Gratitude, reflections & Nepali Subhashita.</p>
+          </div>
+          <span id="journal-count-badge" class="text-[11.5px] text-muted">2 notes</span>
+        </div>
+
+        <div class="p-4 rounded-3xl bg-sandLight/80 dark:bg-nightCard border border-sand dark:border-nightBorder space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <button onclick="cycleJournalPrompt()" class="text-left text-[12px] font-medium text-sageDark dark:text-sage hover:underline">
+              <span id="journal-prompt-text">What brought you stillness today?</span> ↻
+            </button>
+            <select id="journal-mood-tag" class="shrink-0 bg-white/80 dark:bg-nightBg border border-sand dark:border-nightBorder rounded-full px-2.5 py-1 text-[11px] text-charcoal dark:text-[#ECEBE6] focus:outline-none">
+              <option value="🌿 Calm">🌿 Calm</option>
+              <option value="✨ Grateful">✨ Grateful</option>
+              <option value="⛰️ Grounded">⛰️ Grounded</option>
+              <option value="🌙 Reflective">🌙 Reflective</option>
+            </select>
+          </div>
+
+          <textarea id="journal-input" rows="3" placeholder="Write a quiet reflection..." class="w-full bg-white/75 dark:bg-nightBg/75 rounded-2xl p-3 text-[13.5px] leading-relaxed text-charcoal dark:text-[#F4F3EF] placeholder:text-muted/60 border border-transparent focus:border-sage/50 focus:outline-none resize-none"></textarea>
+
+          <div class="flex items-center justify-between">
+            <span id="journal-status" class="text-[11.5px] text-sageDark dark:text-sage opacity-0 transition-opacity">Saved locally ✓</span>
+            <button onclick="saveJournalEntry()" data-i18n="journal_save" class="px-5 py-2 rounded-full bg-charcoal dark:bg-sage text-alabaster dark:text-white text-[12.5px] font-medium hover:opacity-95 active:scale-95 transition-all">
+              Save Note
+            </button>
+          </div>
+        </div>
+
+        <div class="space-y-2.5" id="journal-entries-list"></div>
+      </section>
+
+    </main>
+
+    <!-- PERSISTENT AMBIENT MINI-PLAYER BAR -->
+    <div id="mini-player" class="hidden absolute bottom-4 left-4 right-4 z-30 rounded-full bg-charcoal/95 dark:bg-[#252A27]/95 backdrop-blur-md text-alabaster px-4 py-2.5 shadow-float border border-white/10 flex items-center justify-between transition-all duration-300">
+      <div onclick="switchTab('sounds')" class="flex items-center gap-3 cursor-pointer min-w-0">
+        <div class="w-8 h-8 rounded-full bg-sage/25 flex items-end justify-center gap-[2.5px] pb-2.5 px-2 shrink-0">
+          <span class="eq-bar w-[2.5px] h-3 bg-sage rounded-full"></span>
+          <span class="eq-bar w-[2.5px] h-3.5 bg-sage rounded-full"></span>
+          <span class="eq-bar w-[2.5px] h-2.5 bg-sage rounded-full"></span>
+          <span class="eq-bar w-[2.5px] h-3 bg-sage rounded-full"></span>
+        </div>
+        <div class="truncate">
+          <p id="mini-player-title" class="text-[12.5px] font-medium truncate">Monsoon Rain</p>
+          <p id="mini-player-sub" class="text-[10.5px] text-alabaster/65 truncate">Ambient mix active • Tap to adjust</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button onclick="stopAllSounds()" aria-label="Stop ambient audio" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center transition-colors">
+          <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- LEARN LESSON READER MODAL -->
+    <div id="learn-modal" class="hidden absolute inset-0 z-40 bg-black/45 backdrop-blur-xs flex items-end sm:items-center justify-center p-4">
+      <div class="w-full max-h-[85%] overflow-y-auto no-scrollbar rounded-3xl bg-alabaster dark:bg-nightCard border border-sand dark:border-nightBorder p-5 shadow-float space-y-4">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <span id="learn-modal-badge" class="text-[10.5px] uppercase tracking-[0.14em] text-sageDark dark:text-sage font-semibold">Breath & Science</span>
+            <h3 id="learn-modal-title" class="font-serif text-[21px] leading-snug text-charcoal dark:text-[#F4F3EF] mt-0.5">Lesson Title</h3>
+          </div>
+          <button onclick="closeLearnModal()" class="w-8 h-8 rounded-full bg-sandLight dark:bg-nightBg flex items-center justify-center text-sm shrink-0">✕</button>
+        </div>
+        <p id="learn-modal-body" class="text-[13.5px] leading-relaxed text-charcoal/85 dark:text-[#ECEBE6]/85"></p>
+        <div class="p-3.5 rounded-2xl bg-sandLight/85 dark:bg-nightBg/85 border border-sand dark:border-nightBorder space-y-1.5">
+          <p data-i18n="learn_how_title" class="text-[11.5px] font-semibold uppercase tracking-wider text-sageDark dark:text-sage">How to Practice</p>
+          <p id="learn-modal-steps" class="text-[12.5px] leading-relaxed text-charcoal/85 dark:text-[#ECEBE6]/85"></p>
+        </div>
+        <button id="learn-modal-action-btn" class="w-full py-3 rounded-full bg-charcoal dark:bg-sage text-white text-[13px] font-medium hover:opacity-95 transition-opacity">
+          Practice Now →
+        </button>
+      </div>
+    </div>
+
+    <!-- NEPALI BIKRAM SAMBAT & WELLNESS CALENDAR MODAL -->
+    <div id="nepali-modal" class="hidden absolute inset-0 z-40 bg-black/40 backdrop-blur-xs flex items-end sm:items-center justify-center p-4">
+      <div class="w-full rounded-3xl bg-alabaster dark:bg-nightCard border border-sand dark:border-nightBorder p-5 shadow-float space-y-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <span class="text-[10.5px] uppercase tracking-[0.14em] text-sageDark dark:text-sage font-semibold">Bikram Sambat • नेपाली पात्रो</span>
+            <h3 class="font-nepali text-[20px] font-medium text-charcoal dark:text-[#F4F3EF]">२०८३ मंसिर २४, बुधबार</h3>
+          </div>
+          <button onclick="toggleNepaliCalendarModal()" class="w-8 h-8 rounded-full bg-sandLight dark:bg-nightBg flex items-center justify-center text-sm">✕</button>
+        </div>
+        <div class="p-3.5 rounded-2xl bg-sandLight/80 dark:bg-nightBg/80 space-y-1">
+          <p class="text-[12px] font-medium text-charcoal dark:text-[#ECEBE6]">Lunar Phase: Shukla Paksha (शुक्ल पक्ष)</p>
+          <p class="text-[12px] text-muted dark:text-[#9CA39F]">Auspicious for evening pranayama, intention setting, and quiet gratitude.</p>
+        </div>
+        <div class="p-3.5 rounded-2xl bg-sage/15 border border-sage/30 space-y-1">
+          <p class="font-nepali text-[14.5px] font-medium">“अल्पविराम नै जीवनको संगीत हो।”</p>
+          <p class="text-[12px] italic text-charcoal/80 dark:text-[#ECEBE6]/80">“The gentle pause is what gives music to life.”</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ACTIVE GUIDED SESSION & SLEEP STORY PLAYER MODAL -->
+    <div id="session-modal" class="hidden absolute inset-0 z-50 bg-alabaster/98 dark:bg-nightBg/98 backdrop-blur-xl flex flex-col justify-between p-6 transition-all duration-300">
+      <div class="flex items-center justify-between pt-2">
+        <button onclick="closeSessionPlayer()" class="w-10 h-10 rounded-full bg-sandLight dark:bg-nightCard border border-sand dark:border-nightBorder flex items-center justify-center text-charcoal dark:text-white hover:border-sage transition-colors">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+        </button>
+        <span data-i18n="player_badge" class="text-[11.5px] uppercase tracking-[0.15em] text-muted font-medium">Guided Sanctuary</span>
+        <button onclick="strikeSingingBowl()" class="w-10 h-10 rounded-full bg-sandLight dark:bg-nightCard border border-sand dark:border-nightBorder flex items-center justify-center text-base hover:border-sage" title="Chime bowl">🔔</button>
+      </div>
+
+      <div class="flex flex-col items-center text-center space-y-5 my-auto">
+        <div class="relative w-44 h-44 flex items-center justify-center">
+          <div id="session-pulse-ring" class="absolute inset-0 rounded-full bg-sage/20 animate-ping" style="animation-duration: 4s;"></div>
+          <div class="relative w-36 h-36 rounded-full bg-gradient-to-br from-[#DCE3DE] to-[#C6D3CA] dark:from-[#26302A] dark:to-[#1D2420] border border-sage/30 flex flex-col items-center justify-center shadow-soft">
+            <span id="session-timer-display" class="font-serif text-[32px] font-light tracking-tight text-charcoal dark:text-[#F4F3EF]">12:00</span>
+            <span id="session-state-label" class="text-[11px] text-sageDark dark:text-sage font-medium mt-0.5">In stillness</span>
+          </div>
+        </div>
+
+        <div class="space-y-1.5 max-w-xs">
+          <h2 id="session-modal-title" class="font-serif text-[23px] leading-snug text-charcoal dark:text-[#F4F3EF]">Dawn Above Annapurna</h2>
+          <p id="session-modal-subtitle" class="text-[12.5px] text-muted dark:text-[#9CA39F]">Himalaya Sanctuary • Wind & Bowls</p>
+        </div>
+
+        <div class="w-full max-w-xs p-3.5 rounded-2xl bg-sandLight/80 dark:bg-nightCard border border-sand dark:border-nightBorder">
+          <p id="session-modal-script" class="text-[12.5px] italic leading-relaxed text-charcoal/85 dark:text-[#ECEBE6]/85">
+            “Allow the breath to move like high mountain wind—unhurried, cool, and clear.”
+          </p>
+        </div>
+
+        <div class="w-full max-w-xs space-y-1.5">
+          <div class="w-full h-1.5 rounded-full bg-sand dark:bg-nightCard overflow-hidden">
+            <div id="session-progress-bar" class="h-full bg-sage rounded-full transition-all duration-500" style="width: 0%;"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="pb-3 flex flex-col items-center space-y-3">
+        <div class="flex items-center gap-5">
+          <button onclick="adjustSessionTime(-60)" class="w-11 h-11 rounded-full bg-sandLight dark:bg-nightCard border border-sand dark:border-nightBorder flex items-center justify-center text-xs font-medium text-charcoal dark:text-[#ECEBE6] hover:border-sage transition-colors">-1m</button>
+
+          <button id="session-play-pause-btn" onclick="toggleSessionPlayback()" class="w-15 h-15 p-4 rounded-full bg-charcoal dark:bg-sage text-alabaster dark:text-white flex items-center justify-center shadow-float hover:scale-105 active:scale-95 transition-all">
+            <svg id="session-pause-icon" class="w-6 h-6 fill-current" viewBox="0 0 24 24"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>
+            <svg id="session-play-icon" class="w-6 h-6 fill-current hidden ml-0.5" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+          </button>
+
+          <button onclick="adjustSessionTime(60)" class="w-11 h-11 rounded-full bg-sandLight dark:bg-nightCard border border-sand dark:border-nightBorder flex items-center justify-center text-xs font-medium text-charcoal dark:text-[#ECEBE6] hover:border-sage transition-colors">+1m</button>
+        </div>
+        <p data-i18n="player_footer" class="text-[11px] text-muted dark:text-[#8E9691]">Ambient soundscape paired automatically</p>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    const I18N = {
+      en: {
+        nav_home: 'Home',
+        nav_himalaya: 'Himalaya',
+        nav_breathe: 'Breathe',
+        nav_sounds: 'Sounds',
+        nav_sleep: 'Sleep',
+        nav_learn: 'Learn',
+        nav_alive: 'Alive',
+        nav_journal: 'Journal',
+        mood_question: 'How is your spirit feeling?',
+        mood_calm: 'Calm',
+        mood_anxious: 'Anxious',
+        mood_restless: 'Restless',
+        mood_tired: 'Tired',
+        mood_grounded: 'Grounded',
+        hero_badge: 'Himalayan Stillness',
+        hero_title: 'Dawn Above Annapurna',
+        hero_desc: 'Anchor into high-altitude stillness with crisp alpine wind and resonant temple bowls.',
+        hero_cta: 'Begin Ritual',
+        hero_secondary: '7 Meditations',
+        wisdom_header: 'Nepali Subhashita • Daily Wisdom',
+        wisdom_tap: 'Tap for next ↻',
+        quick_title: 'Sanctuary Shortcuts',
+        quick_learn_link: 'Learn Practices →',
+        sc_morning_title: 'Phewa Lake Mist',
+        sc_morning_sub: 'Morning clarity',
+        sc_sleep_title: 'Sleep Sanctuary',
+        sc_sleep_sub: 'Brown noise & stories',
+        sc_learn_title: 'Mindful Learn',
+        sc_learn_sub: 'Chants, Mala & science',
+        sc_alive_title: 'Alive Presence',
+        sc_alive_sub: 'Body scan & 5-4-3-2-1',
+        dl_title: 'Take Kalm with you',
+        dl_android: 'Android app',
+        dl_android_sub: 'Download the APK',
+        dl_windows: 'Windows app',
+        dl_windows_sub: 'Download for PC',
+        dl_install: 'Install from this browser',
+        dl_note: 'Android: allow “install unknown apps” when asked. Windows may say “unknown publisher”: choose More info, then Run anyway.',
+        him_title: 'Himalaya Sanctuary',
+        him_sub: 'Altitude stillness & 7 guided meditations.',
+        sky_dawn: 'Dawn',
+        sky_noon: 'Noon',
+        sky_dusk: 'Dusk',
+        sky_night: 'Starlight',
+        bowl_title: 'Tibetan Singing Bowl',
+        bowl_sub: 'Tap bowl to strike 432Hz bell',
+        bell_timer_title: 'Silent Meditation Interval Bell',
+        bell_timer_sub: 'Chimes softly during unguided sitting',
+        med_lib_title: 'Guided Meditations (7 Sessions)',
+        breathe_title: 'Guided Breath',
+        breathe_sub: 'Pranayama & nervous system regulation.',
+        pat_box: 'Box Breath',
+        pat_478: '4-7-8 Deep Relax',
+        pat_coherent: 'Coherent Heart',
+        pat_nadi: 'Nadi Shodhana',
+        breath_cycles_lbl: 'Cycles',
+        breath_time_lbl: 'Time',
+        breath_start: 'Start Breathing',
+        breath_reset: 'Reset',
+        sounds_title: 'Soundscapes',
+        sounds_sub: 'Blend 9 synthesized nature & sleep textures.',
+        sounds_mute_all: 'Mute All',
+        sleep_fade_lbl: 'Sleep Fade:',
+        sleep_title: 'Sleep Sanctuary',
+        sleep_sub: 'Deep brown noise, night crickets & bedtime stories.',
+        sleep_mixes_title: 'One-Tap Sleep Mixes (30m Fade)',
+        smix_1_title: 'Monsoon Tin Roof & Brown Noise',
+        smix_1_sub: 'Deep low-frequency cocoon + steady drizzle • 30m auto-fade',
+        smix_2_title: 'Himalayan Night Camp',
+        smix_2_sub: 'Night crickets, gentle ridge wind & warm hearth • 30m fade',
+        smix_3_title: '432Hz Delta Waves & Pink Noise',
+        smix_3_sub: 'Slow hum for uninterrupted deep sleep • 45m fade',
+        sleep_stories_title: 'Bedtime Sleep Journeys',
+        sleep_breath_title: "Can't fall asleep?",
+        sleep_breath_sub: 'Try 4 cycles of 4-7-8 breathing to slow heart rate.',
+        sleep_breath_btn: '4-7-8 Breath',
+        learn_title: 'Learn & Wisdom',
+        learn_sub: '108 Japa Mala chants, breathwork science, Vipassana & Nepali roots.',
+        lcat_all: 'All Guides',
+        lcat_breath: 'Breath & Science',
+        lcat_med: 'Meditation',
+        lcat_sleep: 'Sleep & Rest',
+        chants_108_title: '🕉️ Chants & 108 Counter',
+        chants_108_sub: 'Tap bead to chant 108 mala rounds mindfully',
+        mala_undo: 'Undo',
+        learn_how_title: 'How to Practice',
+        glossary_title: 'Himalayan & Nepali Mindfulness Terms',
+        gloss_shanti: 'Inner peace beyond external circumstances.',
+        gloss_prana: 'Vital life-force carried through conscious breath.',
+        gloss_vipassana: 'Seeing reality clearly, moment by moment.',
+        gloss_karuna: 'Gentle compassion for oneself and all beings.',
+        alive_title: 'Inhabit Your Body',
+        alive_sub: 'Release stored tension and anchor into sensory awareness.',
+        scan_title: 'Somatic Body Scan',
+        scan_next: 'Release & Next →',
+        sensory_title: '5-4-3-2-1 Sensory Anchor',
+        sensory_sub: 'Tap each sense as you notice it right now',
+        sen_5: '<strong>5</strong> things you can <em>see</em> around you',
+        sen_4: '<strong>4</strong> physical textures you can <em>feel</em>',
+        sen_3: '<strong>3</strong> subtle sounds you can <em>hear</em>',
+        sen_2: '<strong>2</strong> scents or qualities of the air you <em>smell</em>',
+        sen_1: '<strong>1</strong> slow, nourishing breath you <em>taste & feel</em>',
+        micro_title: '60-Second Micro-Resets',
+        journal_title: 'Mindful Journal',
+        journal_sub: 'Gratitude, reflections & Nepali Subhashita.',
+        journal_save: 'Save Note',
+        player_badge: 'Guided Sanctuary',
+        player_footer: 'Ambient soundscape paired automatically'
+      },
+      ne: {
+        nav_home: 'गृह',
+        nav_himalaya: 'हिमालय',
+        nav_breathe: 'श्वास',
+        nav_sounds: 'ध्वनि',
+        nav_sleep: 'निद्रा',
+        nav_learn: 'सिक्नुहोस्',
+        nav_alive: 'सचेत',
+        nav_journal: 'डायरी',
+        mood_question: 'आज तपाईंको मन कस्तो महसुस गर्दैछ?',
+        mood_calm: 'शान्त',
+        mood_anxious: 'चिन्तित',
+        mood_restless: 'चञ्चल',
+        mood_tired: 'थकित',
+        mood_grounded: 'स्थिर',
+        hero_badge: 'हिमाली शान्ति',
+        hero_title: 'अन्नपूर्ण माथिको बिहानी',
+        hero_desc: 'हिमाली हावा र गुम्बाको घण्टीको ध्वनिसँगै गहिरो शान्तिमा विश्राम लिनुहोस्।',
+        hero_cta: 'ध्यान सुरु गर्नुहोस्',
+        hero_secondary: '७ ध्यानहरू',
+        wisdom_header: 'नेपाली सुभाषित • आजको ज्ञान',
+        wisdom_tap: 'अर्को हेर्नुहोस् ↻',
+        quick_title: 'छिटो अभ्यासहरू',
+        quick_learn_link: 'विधि सिक्नुहोस् →',
+        sc_morning_title: 'फेवातालको बिहानी',
+        sc_morning_sub: 'स्पष्टता र शान्ति',
+        sc_sleep_title: 'निद्रा आश्रय',
+        sc_sleep_sub: 'गहिरो ध्वनि र कथाहरू',
+        sc_learn_title: 'ध्यान शिक्षा',
+        sc_learn_sub: 'मन्त्र, १०८ माला र विज्ञान',
+        sc_alive_title: 'सचेत उपस्थिति',
+        sc_alive_sub: 'शरीर ध्यान र ५-४-३-२-१',
+        dl_title: 'कल्मलाई साथमा लैजानुहोस्',
+        dl_android: 'एन्ड्रोइड एप',
+        dl_android_sub: 'APK डाउनलोड गर्नुहोस्',
+        dl_windows: 'विन्डोज एप',
+        dl_windows_sub: 'कम्प्युटरका लागि डाउनलोड',
+        dl_install: 'यही ब्राउजरबाट इन्स्टल गर्नुहोस्',
+        dl_note: 'एन्ड्रोइड: सोधेमा “अज्ञात एप इन्स्टल” अनुमति दिनुहोस्। विन्डोजले “unknown publisher” भन्न सक्छ: More info थिचेर Run anyway छान्नुहोस्।',
+        him_title: 'हिमालय आश्रय',
+        him_sub: 'हिमाली शान्ति र ७ निर्देशित ध्यानहरू।',
+        sky_dawn: 'बिहानी',
+        sky_noon: 'मध्यान्ह',
+        sky_dusk: 'सन्ध्या',
+        sky_night: 'तारापुञ्ज',
+        bowl_title: 'तिब्बती गायन कचौरा',
+        bowl_sub: '४३२Hz घण्टी बजाउन कचौरा छुनुहोस्',
+        bell_timer_title: 'मौन ध्यान घण्टी टाइमर',
+        bell_timer_sub: 'ध्यानको समयमा मधुरो घण्टी बज्नेछ',
+        med_lib_title: 'निर्देशित ध्यानहरू (७ सत्रहरू)',
+        breathe_title: 'निर्देशित श्वासप्रश्वास',
+        breathe_sub: 'प्राणायाम र स्नायु प्रणाली सन्तुलन।',
+        pat_box: 'बक्स श्वास',
+        pat_478: '४-७-८ गहिरो विश्राम',
+        pat_coherent: 'हृदय सन्तुलन',
+        pat_nadi: 'नाडी शोधन',
+        breath_cycles_lbl: 'चक्र',
+        breath_time_lbl: 'समय',
+        breath_start: 'श्वास सुरु गर्नुहोस्',
+        breath_reset: 'रिसेट',
+        sounds_title: 'प्राकृतिक ध्वनिहरू',
+        sounds_sub: '९ प्राकृतिक र निद्रा ध्वनिहरू मिसाउनुहोस्।',
+        sounds_mute_all: 'सबै बन्द',
+        sleep_fade_lbl: 'निद्रा टाइमर:',
+        sleep_title: 'निद्रा आश्रय',
+        sleep_sub: 'गहिरो ब्राउन ध्वनि, रात्रिको झ्याउँकिरी र निद्रा कथाहरू।',
+        sleep_mixes_title: 'एक-ट्याप निद्रा ध्वनि (३० मिनेट)',
+        smix_1_title: 'झरी र गहिरो ब्राउन ध्वनि',
+        smix_1_sub: 'मधुरो वर्षा र शान्त तरङ्ग • ३० मिनेटमा आफैं बन्द हुने',
+        smix_2_title: 'हिमाली रात्रि शिविर',
+        smix_2_sub: 'रात्रिको झ्याउँकिरी, हिमाली हावा र अगेनो • ३० मिनेट',
+        smix_3_title: '४३२Hz डेल्टा तरङ्ग र पिंक ध्वनि',
+        smix_3_sub: 'गहिरो र अविच्छिन्न निद्राको लागि • ४५ मिनेट',
+        sleep_stories_title: 'रात्रिको शान्त यात्राहरू',
+        sleep_breath_title: 'निद्रा लाग्न गाह्रो भयो?',
+        sleep_breath_sub: 'मुटुको धड्कन शान्त पार्न ४-७-८ श्वास अभ्यास गर्नुहोस्।',
+        sleep_breath_btn: '४-७-८ श्वास',
+        learn_title: 'ध्यान ज्ञान र शिक्षा',
+        learn_sub: '१०८ माला जप, श्वास विज्ञान, विपश्यना र नेपाली परम्परा।',
+        lcat_all: 'सबै पाठहरू',
+        lcat_breath: 'श्वास र विज्ञान',
+        lcat_med: 'ध्यान विधि',
+        lcat_sleep: 'निद्रा र विश्राम',
+        chants_108_title: '🕉️ मन्त्र जप र १०८ माला काउन्टर',
+        chants_108_sub: 'प्रत्येक दानामा ट्याप गरी १०८ पटक मन्त्र जप गर्नुहोस्',
+        mala_undo: 'पछाडि',
+        learn_how_title: 'अभ्यास गर्ने तरिका',
+        glossary_title: 'हिमाली र नेपाली ध्यान शब्दावली',
+        gloss_shanti: 'बाहिरी परिस्थितिभन्दा परको भित्री शान्ति।',
+        gloss_prana: 'सचेत श्वासद्वारा प्रवाहित जीवन ऊर्जा।',
+        gloss_vipassana: 'हरेक क्षणलाई जस्ताको तस्तै स्पष्ट देख्ने कला।',
+        gloss_karuna: 'आफू र सम्पूर्ण प्राणीप्रति कोमल दया।',
+        alive_title: 'शरीरमा सचेत रहनुहोस्',
+        alive_sub: 'शरीरको तनाव मुक्त गरी वर्तमान क्षणमा स्थिर रहनुहोस्।',
+        scan_title: 'शरीर स्क्यान ध्यान',
+        scan_next: 'विश्राम र अर्को →',
+        sensory_title: '५-४-३-२-१ इन्द्रिय स्थिरता',
+        sensory_sub: 'अहिले महसुस भइरहेका इन्द्रियहरूमा ट्याप गर्नुहोस्',
+        sen_5: '<strong>५</strong> वस्तुहरू जुन तपाईं <em>देख्न</em> सक्नुहुन्छ',
+        sen_4: '<strong>४</strong> स्पर्शहरू जुन तपाईं <em>महसुस</em> गर्न सक्नुहुन्छ',
+        sen_3: '<strong>३</strong> सूक्ष्म आवाजहरू जुन तपाईं <em>सुन्न</em> सक्नुहुन्छ',
+        sen_2: '<strong>२</strong> सुगन्ध वा हावाको स्पर्श जुन तपाईं <em>सुँघ्न</em> सक्नुहुन्छ',
+        sen_1: '<strong>१</strong> गहिरो श्वास जुन तपाईं <em>अनुभव</em> गर्दै हुनुहुन्छ',
+        micro_title: '६०-सेकेन्ड विश्राम अभ्यास',
+        journal_title: 'मनन डायरी',
+        journal_sub: 'कृतज्ञता, आत्मचिन्तन र नेपाली सुभाषित।',
+        journal_save: 'सुरक्षित गर्नुहोस्',
+        player_badge: 'निर्देशित ध्यान आश्रय',
+        player_footer: 'प्राकृतिक ध्वनि स्वतः जोडिएको छ'
+      }
+    };
+
+    const MEDITATIONS = [
+      {
+        id: 'sagarmatha',
+        icon: '🏔️',
+        minutes: 8,
+        sounds: ['wind', 'bowl'],
+        en: {
+          title: 'Sagarmatha Summit Stillness',
+          sub: 'Grounding & Unshakeable Perspective',
+          script: '“Imagine your spine as steady as Sagarmatha—clouds of thought pass across the sky, yet the mountain remains untouched.”'
+        },
+        ne: {
+          title: 'सगरमाथा शिखर स्थिरता',
+          sub: 'अटल धैर्य र गहिरो स्थिरता',
+          script: '“आफ्नो मेरुदण्डलाई सगरमाथा जस्तै अटल कल्पना गर्नुहोस्—विचारका बादलहरू आउँछन् जान्छन्, तर पर्वत सधैं शान्त रहन्छ।”'
+        }
+      },
+      {
+        id: 'phewa',
+        icon: '🌅',
+        minutes: 6,
+        sounds: ['stream'],
+        en: {
+          title: 'Phewa Lake Morning Mist',
+          sub: 'Clarity & Gentle Awakening',
+          script: '“Like the still surface of Phewa Lake at dawn, let every ripple of worry settle until the mind reflects pure light.”'
+        },
+        ne: {
+          title: 'फेवातालको बिहानी कुहिरो',
+          sub: 'स्पष्टता र कोमल जागरण',
+          script: '“बिहानीको शान्त फेवाताल जस्तै, मनका सबै छालहरूलाई शान्त हुन दिनुहोस् ताकि भित्री प्रकाश स्पष्ट देखियोस्।”'
+        }
+      },
+      {
+        id: 'pokhara',
+        icon: '☀️',
+        minutes: 10,
+        sounds: ['stream', 'wind'],
+        en: {
+          title: 'Pokhara Valley Dawn',
+          sub: 'Gratitude & Heart Renewal',
+          script: '“Breathe in the fresh valley air. With each exhale, offer silent gratitude for this breath and this living moment.”'
+        },
+        ne: {
+          title: 'पोखरा उपत्यकाको सूर्योदय',
+          sub: 'कृतज्ञता र हृदयको नवीकरण',
+          script: '“उपत्यकाको ताजा हावा भित्र लिनुहोस्। प्रत्येक निःश्वाससँगै यो जीवन र वर्तमान क्षणप्रति कृतज्ञता व्यक्त गर्नुहोस्।”'
+        }
+      },
+      {
+        id: 'annapurna',
+        icon: '❄️',
+        minutes: 12,
+        sounds: ['wind', 'bowl'],
+        en: {
+          title: 'Dawn Above Annapurna',
+          sub: 'Deep Vipassana Observation',
+          script: '“Observe each sensation arising and passing away without judgment, resting in spacious Himalayan awareness.”'
+        },
+        ne: {
+          title: 'अन्नपूर्ण माथिको बिहानी',
+          sub: 'गहिरो विपश्यना अवलोकन',
+          script: '“कुनै प्रतिक्रिया बिना शरीरका प्रत्येक संवेदनाहरूलाई आउँदै र जाँदै गरेको साक्षी भावले हेर्नुहोस्।”'
+        }
+      },
+      {
+        id: 'lumbini',
+        icon: '🪷',
+        minutes: 10,
+        sounds: ['bowl'],
+        en: {
+          title: 'Lumbini Lotus Metta',
+          sub: 'Loving-Kindness & Karuna',
+          script: '“May I be peaceful, may I be free from suffering. May all beings across the mountains and valleys live in peace.”'
+        },
+        ne: {
+          title: 'लुम्बिनी कमल करुणा ध्यान',
+          sub: 'मैत्री र करुणा भावना',
+          script: '“म शान्त रहूँ, म दुःखमुक्त रहूँ। हिमाल, पहाड र तराईका सम्पूर्ण प्राणीहरूमा शान्ति छाओस्।”'
+        }
+      },
+      {
+        id: 'kathmandu',
+        icon: '🔔',
+        minutes: 7,
+        sounds: ['bowl', 'hearth'],
+        en: {
+          title: 'Kathmandu Temple Bells',
+          sub: 'Sound & Single-Point Focus',
+          script: '“Listen to the lingering resonance of bronze temple bells. Follow each vibration all the way into silence.”'
+        },
+        ne: {
+          title: 'काठमाडौं मन्दिरका घण्टीहरू',
+          sub: 'ध्वनि एकाग्रता र शान्ति',
+          script: '“मन्दिरको घण्टीको मधुरो कम्पनलाई ध्यानपूर्वक सुन्नुहोस्, र त्यो ध्वनि मौनतामा विलीन भएको अनुभव गर्नुहोस्।”'
+        }
+      },
+      {
+        id: 'evening',
+        icon: '🌄',
+        minutes: 9,
+        sounds: ['crickets', 'wind'],
+        en: {
+          title: 'Evening Mountain Dusk',
+          sub: 'Letting Go of the Day',
+          script: '“As twilight settles over the ridges, set down every task and conversation from today. Nothing needs fixing right now.”'
+        },
+        ne: {
+          title: 'सन्ध्याकालीन हिमाली विश्राम',
+          sub: 'दिनभरिको थकान विसर्जन',
+          script: '“डाँडापाखामा साँझ ढल्किँदै जाँदा आजका सबै काम र चिन्ताहरूलाई बिसाउनुहोस्। अहिले केही गर्नु पर्दैन।”'
+        }
+      }
+    ];
+
+    const SOUND_DEFINITIONS = [
+      { key: 'rain', icon: '🌧️', defaultVol: 65, en: { name: 'Monsoon Rain', desc: 'Filtered pink noise drizzle' }, ne: { name: 'मनसुन वर्षा', desc: 'कोमल वर्षाको मधुरो ध्वनि' } },
+      { key: 'wind', icon: '🏔️', defaultVol: 55, en: { name: 'Himalayan Wind', desc: 'LFO modulated alpine breeze' }, ne: { name: 'हिमाली हावा', desc: 'उच्च हिमाली शीतल हावा' } },
+      { key: 'bowl', icon: '🔔', defaultVol: 45, en: { name: 'Singing Bowl Drone', desc: '432Hz harmonic overtones' }, ne: { name: 'गाउने कचौरा ध्वनि', desc: '४३२Hz आध्यात्मिक तरङ्ग' } },
+      { key: 'stream', icon: '🌊', defaultVol: 60, en: { name: 'Mountain Stream', desc: 'Flowing glacial brook babble' }, ne: { name: 'पहाडी खोला', desc: 'कलकल बग्ने हिमाली खोला' } },
+      { key: 'hearth', icon: '🕯️', defaultVol: 50, en: { name: 'Night Hearth & Embers', desc: 'Warm low-pass cabin crackle' }, ne: { name: 'रात्रिको अगेनो', desc: 'न्यानो आगोको मधुरो आवाज' } },
+      { key: 'brown', icon: '🤎', defaultVol: 65, en: { name: 'Deep Brown Noise (Sleep)', desc: 'Low rumble for racing thoughts' }, ne: { name: 'गहिरो ब्राउन ध्वनि (निद्रा)', desc: 'चञ्चल मन शान्त पार्ने गहिरो ध्वनि' } },
+      { key: 'pink', icon: '🌸', defaultVol: 55, en: { name: 'Soft Pink Noise (Sleep)', desc: 'Balanced waterfall sleep mask' }, ne: { name: 'कोमल पिंक ध्वनि (निद्रा)', desc: 'गहिरो निद्राको लागि सन्तुलित ध्वनि' } },
+      { key: 'crickets', icon: '🦗', defaultVol: 50, en: { name: 'Night Crickets (Sleep)', desc: 'Gentle Himalayan evening chorus' }, ne: { name: 'रात्रिका झ्याउँकिरी (निद्रा)', desc: 'शान्त रातको प्राकृतिक संगीत' } },
+      { key: 'delta', icon: '🌌', defaultVol: 40, en: { name: '432Hz Delta Sleep Hum', desc: 'Slow deep-sleep harmonic wave' }, ne: { name: 'डेल्टा निद्रा तरङ्ग', desc: 'गहिरो निद्राको लागि ४३२Hz तरङ्ग' } }
+    ];
+
+    const SLEEP_STORIES = [
+      {
+        id: 'namche',
+        icon: '🏮',
+        minutes: 20,
+        sounds: ['hearth', 'wind'],
+        en: {
+          title: 'The Tea House Above Namche',
+          sub: 'Warm butter tea, cedar wood & falling snow',
+          script: '“Inside a quiet cedar tea house high above Namche Bazaar, snowflakes tap softly against the windowpane while the hearth glows warm and steady...”'
+        },
+        ne: {
+          title: 'नाम्चे माथिको सानो चिया घर',
+          sub: 'न्यानो अगेनो र बाहिर परिरहेको हिउँ',
+          script: '“नाम्चे बजार माथिको न्यानो काठको घरभित्र अगेनो बलिरहेको छ, र बाहिर झ्यालमा बिस्तारै हिउँका कणहरू खसिरहेका छन्...”'
+        }
+      },
+      {
+        id: 'lanterns',
+        icon: '🛶',
+        minutes: 25,
+        sounds: ['stream', 'crickets'],
+        en: {
+          title: 'Lanterns on Phewa Lake',
+          sub: 'Drifting across glassy starlit water',
+          script: '“A wooden boat drifts effortlessly across dark, mirror-still water as distant hillside lanterns shimmer like fallen stars...”'
+        },
+        ne: {
+          title: 'फेवातालमा तैरिएका बत्तीहरू',
+          sub: 'तारापुञ्ज मुनि शान्त पानीको यात्रा',
+          script: '“ऐना जस्तै शान्त फेवातालको पानीमा एउटा सानो काठको डुङ्गा बिस्तारै तैरिरहेको छ, र टाढा डाँडाका बत्तीहरू चम्किरहेका छन्...”'
+        }
+      },
+      {
+        id: 'mustang',
+        icon: '🌠',
+        minutes: 30,
+        sounds: ['brown', 'delta'],
+        en: {
+          title: 'Starlight Over Upper Mustang',
+          sub: 'Ancient canyons & boundless night sky',
+          script: '“Beneath the vast Milky Way of Upper Mustang, ancient red cliffs hold centuries of silence, inviting your body into deep, effortless rest...”'
+        },
+        ne: {
+          title: 'उपल्लो मुस्ताङको तारापुञ्ज रात',
+          sub: 'प्राचीन उपत्यका र अनन्त आकाश',
+          script: '“उपल्लो मुस्ताङको विशाल आकाशगङ्गा मुनि प्राचीन राता पहाडहरू शान्त छन्, जसले तपाईंको शरीरलाई गहिरो विश्राममा निम्तो दिन्छन्...”'
+        }
+      }
+    ];
+
+    const LEARN_GUIDES = [
+      {
+        id: 'vagus',
+        category: 'breath',
+        readTime: '3 min',
+        en: {
+          catLabel: 'Breath & Science',
+          title: 'How 4-7-8 Breathing Calms the Vagus Nerve',
+          summary: 'Extending your exhale longer than your inhale signals safety to your parasympathetic nervous system.',
+          body: 'When we feel stressed or anxious, our sympathetic nervous system accelerates heart rate and shortens breathing. By inhaling for 4 seconds, holding for 7, and exhaling slowly for 8 seconds, carbon dioxide levels balance gently and the vagus nerve releases acetylcholine—naturally slowing your pulse within 60 seconds.',
+          steps: '1. Sit or lie comfortably.\n2. Inhale quietly through your nose for 4 counts.\n3. Hold gently without straining for 7 counts.\n4. Exhale smoothly through your mouth for 8 counts. Repeat 4 times.',
+          actionLabel: 'Try 4-7-8 Breath Now →',
+          action: () => { switchTab('breathe'); setBreathPattern('478'); }
+        },
+        ne: {
+          catLabel: 'श्वास र विज्ञान',
+          title: '४-७-८ श्वासले स्नायु प्रणाली कसरी शान्त पार्छ?',
+          summary: 'श्वास भित्र लिनुभन्दा बाहिर फाल्ने समय लामो बनाउँदा मस्तिष्कमा सुरक्षा र शान्तिको सन्देश पुग्छ।',
+          body: 'तनाव वा चिन्ता हुँदा हाम्रो मुटुको धड्कन छिटो हुन्छ। ४ सेकेन्ड श्वास भित्र लिएर, ७ सेकेन्ड रोक्दा र ८ सेकेन्ड बिस्तारै बाहिर फाल्दा भेगस नर्भ सक्रिय हुन्छ र ६० सेकेन्डभित्रै शरीर शान्त हुन थाल्छ।',
+          steps: '१. आरामसँग बस्नुहोस् वा पल्टनुहोस्।\n२. नाकबाट ४ गन्तीसम्म श्वास भित्र लिनुहोस्।\n३. ७ गन्तीसम्म श्वासलाई कोमलतापूर्वक रोक्नुहोस्।\n४. ८ गन्तीसम्म बिस्तारै श्वास बाहिर फाल्नुहोस्।',
+          actionLabel: 'अहिले ४-७-८ अभ्यास गर्नुहोस् →',
+          action: () => { switchTab('breathe'); setBreathPattern('478'); }
+        }
+      },
+      {
+        id: 'vipassana',
+        category: 'meditation',
+        readTime: '4 min',
+        en: {
+          catLabel: 'Meditation',
+          title: 'Vipassana: Observing Without Reacting',
+          summary: 'Rooted in the Himalayan foothills, Vipassana teaches equanimity (Upeksha) toward every passing thought.',
+          body: 'In everyday life, we immediately label sensations as "good" or "bad"—craving comfort and resisting discomfort. Vipassana trains the mind to simply observe breath and bodily sensations with curiosity, realizing that all states are impermanent (Anicca).',
+          steps: '1. Bring attention to the natural breath at the nostrils.\n2. When a thought or itch arises, silently note "thinking" or "sensation".\n3. Return gently to the breath without self-criticism.',
+          actionLabel: 'Start Annapurna Vipassana →',
+          action: () => { launchMeditationById('annapurna'); }
+        },
+        ne: {
+          catLabel: 'ध्यान विधि',
+          title: 'विपश्यना: प्रतिक्रिया बिना साक्षी भावले हेर्ने कला',
+          summary: 'हिमाली परम्परामा आधारित विपश्यनाले हरेक विचार र संवेदनाप्रति समभाव (उपेक्षा) सिकाउँछ।',
+          body: 'हामी प्रायः सुखद अनुभवलाई समात्न खोज्छौं र असहज अनुभवबाट भाग्न खोज्छौं। विपश्यनाले शरीरका संवेदना र विचारहरूलाई बिना प्रतिक्रिया हेर्न सिकाउँछ, जसले मनलाई गहिरो स्वतन्त्रता दिन्छ।',
+          steps: '१. नाकको प्वालमा आउने-जाने प्राकृतिक श्वासमा ध्यान दिनुहोस्।\n२. कुनै विचार आएमा "विचार" भनी स्वीकार गर्नुहोस्।\n३. पुनः कोमलतापूर्वक श्वासमा फर्कनुहोस्।',
+          actionLabel: 'अन्नपूर्ण विपश्यना सुरु गर्नुहोस् →',
+          action: () => { launchMeditationById('annapurna'); }
+        }
+      },
+      {
+        id: 'nadi',
+        category: 'breath',
+        readTime: '3 min',
+        en: {
+          catLabel: 'Breath & Science',
+          title: 'Nadi Shodhana (Alternate Nostril Pranayama)',
+          summary: 'A classical yogic breath practice to harmonize left and right hemispheres and clear mental fog.',
+          body: 'Nadi Shodhana means "channel purification." Alternating the breath slowly between left (Ida, cooling lunar energy) and right (Pingala, warming solar energy) nostrils balances autonomic tone and steadies scattered focus.',
+          steps: '1. Use your right thumb to gently close your right nostril.\n2. Inhale slowly through the left nostril (4s).\n3. Close both nostrils briefly (4s), then release thumb and exhale right (6s).\n4. Inhale right (4s), retain (4s), exhale left (6s).',
+          actionLabel: 'Practice Nadi Shodhana →',
+          action: () => { switchTab('breathe'); setBreathPattern('nadi'); }
+        },
+        ne: {
+          catLabel: 'श्वास र विज्ञान',
+          title: 'नाडी शोधन प्राणायाम (अनुलोम-विलोम)',
+          summary: 'मस्तिष्कका दुवै भागलाई सन्तुलनमा राख्ने र मानसिक थकान हटाउने प्राचीन प्राणायाम।',
+          body: 'नाडी शोधनको अर्थ ऊर्जा मार्गहरूको शुद्धीकरण हो। बायाँ (चन्द्र नाडी) र दायाँ (सूर्य नाडी) नाकबाट पालैपालो श्वास लिँदा चञ्चल मन तुरुन्तै स्थिर र स्पष्ट हुन्छ।',
+          steps: '१. दायाँ बुढी औंलाले दायाँ नाक बन्द गर्नुहोस् र बायाँबाट ४ सेकेन्ड श्वास लिनुहोस्।\n२. ४ सेकेन्ड रोकेर दायाँ नाकबाट ६ सेकेन्ड श्वास बाहिर फाल्नुहोस्।\n३. अब दायाँबाट श्वास लिएर बायाँबाट फाल्नुहोस्।',
+          actionLabel: 'नाडी शोधन अभ्यास गर्नुहोस् →',
+          action: () => { switchTab('breathe'); setBreathPattern('nadi'); }
+        }
+      },
+      {
+        id: 'brown_noise_sleep',
+        category: 'sleep',
+        readTime: '3 min',
+        en: {
+          catLabel: 'Sleep & Rest',
+          title: 'Why Brown & Pink Noise Help Deep Sleep',
+          summary: 'Low-frequency sound masking prevents sudden environmental noises from waking your brain.',
+          body: 'Unlike sharp white noise, Pink Noise and Brown Noise emphasize deeper, warmer frequencies—similar to steady monsoon rain or a distant waterfall. These consistent soundscapes give an overactive mind a gentle, predictable anchor so it can transition into slow-wave delta sleep.',
+          steps: '1. Choose Deep Brown Noise or Monsoon Rain in the Sounds or Sleep tab.\n2. Set volume just loud enough to soften room noises.\n3. Activate a 30-minute Sleep Fade Timer so the audio gently dissolves as you sleep.',
+          actionLabel: 'Open Sleep Sanctuary →',
+          action: () => { switchTab('sleep'); }
+        },
+        ne: {
+          catLabel: 'निद्रा र विश्राम',
+          title: 'गहिरो निद्राका लागि ब्राउन र पिंक ध्वनिको भूमिका',
+          summary: 'बाहिरी अचानक आउने आवाजहरूलाई ढाकेर मस्तिष्कलाई गहिरो निद्रामा लैजाने वैज्ञानिक उपाय।',
+          body: 'ब्राउन र पिंक ध्वनिमा झरी वा झरनाको जस्तै गहिरो र शान्त आवृत्ति हुन्छ। यसले राति सोचिरहने मनलाई एक समान मधुरो आधार दिन्छ, जसले गर्दा गहिरो निद्रा लाग्न मद्दत पुग्छ।',
+          steps: '१. निद्रा वा ध्वनि ट्याबमा गहिरो ब्राउन ध्वनि छान्नुहोस्।\n२. आवाजलाई मधुरो र आरामदायी स्तरमा राख्नुहोस्।\n३. ३० मिनेटको निद्रा टाइमर सेट गर्नुहोस्।',
+          actionLabel: 'निद्रा आश्रय खोल्नुहोस् →',
+          action: () => { switchTab('sleep'); }
+        }
+      },
+      {
+        id: 'overthinking',
+        category: 'meditation',
+        readTime: '3 min',
+        en: {
+          catLabel: 'Meditation',
+          title: 'Breaking Loops of Overthinking with 5-4-3-2-1',
+          summary: 'Shift energy out of repetitive mental stories and back into immediate physical safety.',
+          body: 'Overthinking thrives when attention is trapped in imagined futures or past regrets. Engaging your five physical senses interrupts the default mode network and grounds you in the tangible present.',
+          steps: '1. Open the Alive tab.\n2. Slowly name 5 things you see, 4 things you feel, 3 sounds, 2 scents, and 1 deep breath.',
+          actionLabel: 'Try 5-4-3-2-1 Grounding →',
+          action: () => { switchTab('alive'); }
+        },
+        ne: {
+          catLabel: 'ध्यान विधि',
+          title: 'अत्यधिक सोच (Overthinking) रोक्ने ५-४-३-२-१ विधि',
+          summary: 'विगत र भविष्यको चिन्ताबाट मनलाई तुरुन्तै वर्तमान क्षणमा फर्काउने सरल अभ्यास।',
+          body: 'जब मन एउटै कुरामा अल्झिरहन्छ, तब आफ्ना पाँच इन्द्रियहरूलाई सक्रिय बनाउँदा मस्तिष्कको तनाव चक्र तुरुन्तै रोकिन्छ।',
+          steps: '१. सचेत (Alive) ट्याब खोल्नुहोस्।\n२. वरिपरि देखिने ५ वस्तु, छुन सकिने ४ स्पर्श, ३ आवाज, २ गन्ध र १ गहिरो श्वासमा ध्यान दिनुहोस्।',
+          actionLabel: '५-४-३-२-१ अभ्यास गर्नुहोस् →',
+          action: () => { switchTab('alive'); }
+        }
+      }
+    ];
+
+    const NEPALI_WISDOM = [
+      { ne: '“मन शान्त भए संसार सुन्दर देखिन्छ।”', en: '“When the mind is quiet, the whole world appears luminous.”' },
+      { ne: '“अल्पविराम नै जीवनको संगीत हो।”', en: '“The gentle pause is what gives music to life.”' },
+      { ne: '“हिमाल झैं अटल, नदी झैं निर्मल बन।”', en: '“Be steady as the Himalayas, and clear as a mountain river.”' },
+      { ne: '“प्रत्येक श्वास एउटा नयाँ सुरुवात हो।”', en: '“Every single breath is a quiet new beginning.”' }
+    ];
+
+    const CHANTS_108 = [
+      {
+        id: 'om',
+        translit: 'Om',
+        devanagari: 'ॐ',
+        en: {
+          tag: 'Primordial Sound',
+          meaning: 'The sacred cosmic vibration representing unity, pure awareness, and stillness.',
+          prompt: 'Inhale gently, then chant “Om” slowly (A–U–M) as you tap each bead.'
+        },
+        ne: {
+          tag: 'आदि ध्वनि (प्रणव)',
+          meaning: 'ब्रह्माण्डको पवित्र ध्वनि, जसले एकता, चेतना र गहिरो शान्तिलाई जनाउँछ।',
+          prompt: 'बिस्तारै श्वास लिएर प्रत्येक दानामा ट्याप गर्दै “ॐ” मन्त्र जप गर्नुहोस्।'
+        }
+      },
+      {
+        id: 'om_shantih',
+        translit: 'Om shāntiḥ',
+        devanagari: 'ॐ शान्तिः',
+        en: {
+          tag: 'Inner & Outer Peace',
+          meaning: 'An invocation of peace across body, speech, and mind—bringing quiet harmony.',
+          prompt: 'Let each tap settle restlessness into soft, unhurried peace with “Om shāntiḥ”.'
+        },
+        ne: {
+          tag: 'आन्तरिक र बाह्य शान्ति',
+          meaning: 'शरीर, वाणी र मनमा शान्तिको आह्वान—जसले गहिरो सद्भाव ल्याउँछ।',
+          prompt: 'प्रत्येक दानामा “ॐ शान्तिः” जप गर्दै मनको चञ्चलता शान्त पार्नुहोस्।'
+        }
+      },
+      {
+        id: 'lokah_samastah',
+        translit: 'Lokāḥ samastāḥ',
+        devanagari: 'लोकाः समस्ताः सुखिनो भवन्तु',
+        en: {
+          tag: 'Universal Compassion',
+          meaning: 'May all beings everywhere across all realms be happy, peaceful, and free.',
+          prompt: 'Expand your heart outward with each bead as you chant “Lokāḥ samastāḥ sukhino bhavantu”.'
+        },
+        ne: {
+          tag: 'विश्वव्यापी करुणा',
+          meaning: 'संसारका सम्पूर्ण प्राणीहरू सुखी, शान्त र आनन्दित रहून् भन्ने मंगल कामना।',
+          prompt: 'प्रत्येक दानासँगै “लोकाः समस्ताः सुखिनो भवन्तु” भन्दै हृदयमा करुणा जगाउनुहोस्।'
+        }
+      },
+      {
+        id: 'asato_ma',
+        translit: 'Asato mā',
+        devanagari: 'असतो मा सद्गमय',
+        en: {
+          tag: 'Clarity & Awakening',
+          meaning: 'Lead me from illusion to truth, from darkness to light, and from fear to immortality.',
+          prompt: 'With each bead, turn attention toward inner clarity and light with “Asato mā sadgamaya”.'
+        },
+        ne: {
+          tag: 'सत्य र प्रकाशको यात्रा',
+          meaning: 'असत्यबाट सत्यतर्फ, अन्धकारबाट प्रकाशतर्फ र भ्रमबाट बोधतर्फ लैजाओस्।',
+          prompt: 'प्रत्येक दानामा “असतो मा सद्गमय” जप गर्दै भित्री स्पष्टतामा जोडिनुहोस्।'
+        }
+      },
+      {
+        id: 'om_mani',
+        translit: 'Om maṇi',
+        devanagari: 'ॐ मणि पद्मे हूँ',
+        en: {
+          tag: 'Himalayan Jewel Lotus',
+          meaning: 'Hail to the jewel in the lotus—cultivating wisdom, compassion, and open-heartedness.',
+          prompt: 'Chant “Om maṇi padme hūm” steadily along the Himalayan mala beads.'
+        },
+        ne: {
+          tag: 'हिमाली करुणा मन्त्र',
+          meaning: 'कमलको फूलभित्रको मणि (प्रज्ञा र करुणाको संगम)—हृदयको कोमलता जगाउने मन्त्र।',
+          prompt: 'प्रत्येक मालाको दानामा “ॐ मणि पद्मे हूँ” जप गर्दै शान्त रहनुहोस्।'
+        }
+      }
+    ];
+
+    const SOMATIC_REGIONS = [
+      {
+        en: { title: 'Crown & Brow', prompt: 'Soften the tiny muscles behind your forehead and around your eyes. Let your gaze rest gently without effort.' },
+        ne: { title: 'निधार र आँखा', prompt: 'निधार र आँखा वरिपरिका सूक्ष्म मांसपेशीहरूलाई खुकुलो छोड्नुहोस्। दृष्टिलाई कोमल राख्नुहोस्।' }
+      },
+      {
+        en: { title: 'Jaw & Throat', prompt: 'Unclench your back teeth. Let your tongue rest loosely on the floor of your mouth and soften your throat.' },
+        ne: { title: 'बङ्गारा र घाँटी', prompt: 'दाँतको कसाइ छोड्नुहोस्। जिब्रोलाई आराम दिनुहोस् र घाँटीलाई खुकुलो पार्नुहोस्।' }
+      },
+      {
+        en: { title: 'Shoulders', prompt: 'Invite your shoulders to drop an inch away from your ears, releasing any weight you have been carrying.' },
+        ne: { title: 'काँधहरू', prompt: 'काँधहरूलाई कानबाट तल झर्न दिनुहोस् र दिनभरिको भारीपन बिसाउनुहोस्।' }
+      },
+      {
+        en: { title: 'Chest & Heart', prompt: 'Notice the subtle rise and fall of your ribs. Allow the space around your heart to feel wide and unhurried.' },
+        ne: { title: 'छाती र हृदय', prompt: 'श्वाससँगै छातीको कोमल चाललाई महसुस गर्नुहोस्। हृदय वरिपरि खुलापन अनुभव गर्नुहोस्।' }
+      },
+      {
+        en: { title: 'Hands & Palms', prompt: 'Unfurl your fingers. Feel the warmth, tingling, or stillness resting in the center of both palms.' },
+        ne: { title: 'हात र हत्केला', prompt: 'औंलाहरूलाई खुकुलो पार्नुहोस्। दुवै हत्केलाको बीचमा न्यानोपन र शान्ति महसुस गर्नुहोस्।' }
+      },
+      {
+        en: { title: 'Feet & Earth', prompt: 'Sense the solid support beneath your feet. Imagine roots of calm steadiness anchoring you to the earth.' },
+        ne: { title: 'पैताला र पृथ्वी', prompt: 'पैताला मुनिको पृथ्वीको आधार महसुस गर्नुहोस्। शान्तिको जराले तपाईंलाई स्थिर राखेको कल्पना गर्नुहोस्।' }
+      }
+    ];
+
+    const JOURNAL_PROMPTS = {
+      en: [
+        'What brought you stillness today?',
+        'Which moment today felt most alive and present?',
+        'What is one worry you can gently set down tonight?',
+        'Name three small sensory details you are grateful for.'
+      ],
+      ne: [
+        'आज कुन कुराले तपाईंलाई शान्ति दियो?',
+        'आजको कुन क्षण सबैभन्दा जीवन्त र सचेत लाग्यो?',
+        'आज राति तपाईं कुन एउटा चिन्ता बिसाउन चाहनुहुन्छ?',
+        'तपाईं कृतज्ञ रहनुभएका तीन साना कुराहरू लेख्नुहोस्।'
+      ]
+    };
+
+    const BREATH_PATTERNS = {
+      box: [
+        { labelEn: 'Inhale', labelNe: 'श्वास लिनुहोस्', subEn: 'Nose • Steady', subNe: 'नाकबाट बिस्तारै', seconds: 4, scale: 1.18 },
+        { labelEn: 'Hold', labelNe: 'रोक्नुहोस्', subEn: 'Soft stillness', subNe: 'कोमल स्थिरता', seconds: 4, scale: 1.18 },
+        { labelEn: 'Exhale', labelNe: 'श्वास छोड्नुहोस्', subEn: 'Release slowly', subNe: 'बिस्तारै बाहिर', seconds: 4, scale: 0.74 },
+        { labelEn: 'Hold', labelNe: 'रोक्नुहोस्', subEn: 'Empty & calm', subNe: 'शान्त विश्राम', seconds: 4, scale: 0.74 }
+      ],
+      '478': [
+        { labelEn: 'Inhale', labelNe: 'श्वास लिनुहोस्', subEn: 'Quietly through nose', subNe: 'नाकबाट ४ सेकेन्ड', seconds: 4, scale: 1.2 },
+        { labelEn: 'Hold', labelNe: 'रोक्नुहोस्', subEn: 'Rest in fullness', subNe: '७ सेकेन्ड स्थिर', seconds: 7, scale: 1.2 },
+        { labelEn: 'Exhale', labelNe: 'श्वास छोड्नुहोस्', subEn: 'Long gentle sigh', subNe: '८ सेकेन्ड बिस्तारै', seconds: 8, scale: 0.72 }
+      ],
+      coherent: [
+        { labelEn: 'Inhale', labelNe: 'श्वास लिनुहोस्', subEn: 'Heart coherence', subNe: 'हृदय सन्तुलन', seconds: 5.5, scale: 1.18 },
+        { labelEn: 'Exhale', labelNe: 'श्वास छोड्नुहोस्', subEn: 'Smooth & even', subNe: 'समान गतिमा', seconds: 5.5, scale: 0.74 }
+      ],
+      nadi: [
+        { labelEn: 'Inhale Left', labelNe: 'बायाँबाट श्वास', subEn: 'Close right nostril', subNe: 'दायाँ नाक बन्द', seconds: 4, scale: 1.18 },
+        { labelEn: 'Retain', labelNe: 'रोक्नुहोस्', subEn: 'Gentle pause', subNe: 'कोमल विश्राम', seconds: 4, scale: 1.18 },
+        { labelEn: 'Exhale Right', labelNe: 'दायाँबाट छोड्नुहोस्', subEn: 'Close left nostril', subNe: 'बायाँ नाक बन्द', seconds: 6, scale: 0.74 },
+        { labelEn: 'Inhale Right', labelNe: 'दायाँबाट श्वास', subEn: 'Draw calm upward', subNe: 'ऊर्जा भित्र लिनुहोस्', seconds: 4, scale: 1.18 },
+        { labelEn: 'Exhale Left', labelNe: 'बायाँबाट छोड्नुहोस्', subEn: 'Complete balance', subNe: 'पूर्ण सन्तुलन', seconds: 6, scale: 0.74 }
+      ]
+    };
+
+    const STORAGE_KEY = 'kalm_journal_entries_v3';
+
+    const state = {
+      lang: 'en',
+      activeTab: 'home',
+      learnFilter: 'all',
+      wisdomIndex: 0,
+      promptIndex: 0,
+      somaticIndex: 0,
+      mindfulMinutes: 42,
+      journalEntries: [],
+      intervalBellMinutes: 0,
+      intervalBellTimer: null,
+      breathPattern: 'box',
+      breathChimes: true,
+      breathRunning: false,
+      breathTimerId: null,
+      breathElapsedId: null,
+      breathElapsedSec: 0,
+      breathCycles: 0,
+      selectedChantId: 'om',
+      malaCount: 0,
+      malaRounds: 0,
+      malaSoundEnabled: true,
+      malaHapticEnabled: true,
+      microResetTimer: null,
+      sleepRemainingSec: 0,
+      sleepIntervalId: null,
+      sessionPlaying: false,
+      sessionTotalSec: 720,
+      sessionRemainingSec: 720,
+      sessionIntervalId: null,
+      audioCtx: null,
+      channels: {
+        rain: { active: false, volume: 0.65, node: null, gain: null },
+        wind: { active: false, volume: 0.55, node: null, gain: null },
+        bowl: { active: false, volume: 0.45, node: null, gain: null },
+        stream: { active: false, volume: 0.60, node: null, gain: null },
+        hearth: { active: false, volume: 0.50, node: null, gain: null },
+        brown: { active: false, volume: 0.65, node: null, gain: null },
+        pink: { active: false, volume: 0.55, node: null, gain: null },
+        crickets: { active: false, volume: 0.50, node: null, gain: null },
+        delta: { active: false, volume: 0.40, node: null, gain: null }
+      }
+    };
+
+    window.addEventListener('DOMContentLoaded', () => {
+      try {
+        const savedLang = localStorage.getItem('kalm_lang');
+        if (savedLang === 'ne' || savedLang === 'en') state.lang = savedLang;
+      } catch (e) {}
+
+      renderMeditationsList();
+      renderSoundChannels();
+      renderSleepStories();
+      renderLearnGuides();
+      renderChantsSection();
+      applyLanguageUI();
+      loadJournalFromStorage();
+      updateClockAndGreeting();
+      setInterval(updateClockAndGreeting, 30000);
+    });
+
+    function toggleLanguage() {
+      state.lang = state.lang === 'en' ? 'ne' : 'en';
+      try { localStorage.setItem('kalm_lang', state.lang); } catch (e) {}
+      applyLanguageUI();
+    }
+
+    function applyLanguageUI() {
+      const dict = I18N[state.lang];
+      const langBtn = document.getElementById('lang-toggle-btn');
+      if (langBtn) {
+        langBtn.textContent = state.lang === 'en' ? 'EN • ने' : 'ने • EN';
+      }
+
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (dict[key]) {
+          el.innerHTML = dict[key];
+        }
+      });
+
+      const journalInput = document.getElementById('journal-input');
+      if (journalInput) {
+        journalInput.placeholder = state.lang === 'en'
+          ? 'Write a quiet reflection...'
+          : 'आफ्नो शान्त अनुभव यहाँ लेख्नुहोस्...';
+      }
+
+      document.getElementById('journal-prompt-text').textContent = JOURNAL_PROMPTS[state.lang][state.promptIndex];
+      selectBodyRegion(state.somaticIndex);
+      renderMeditationsList();
+      renderSoundChannels();
+      renderSleepStories();
+      renderLearnGuides();
+      renderChantsSection();
+      updateClockAndGreeting();
+      syncSoundUI();
+    }
+
+    function updateClockAndGreeting() {
+      const now = new Date();
+      const hours = now.getHours();
+      const mins = String(now.getMinutes()).padStart(2, '0');
+      const displayHour = hours % 12 || 12;
+      const clockEl = document.getElementById('status-clock');
+      if (clockEl) clockEl.textContent = `${displayHour}:${mins}`;
+
+      const dateEl = document.getElementById('greeting-date');
+      if (dateEl) {
+        dateEl.textContent = state.lang === 'en'
+          ? now.toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' })
+          : '२०८३ मंसिर २४ • बुधबार';
+      }
+
+      const titleEl = document.getElementById('greeting-title');
+      if (titleEl) {
+        if (state.lang === 'ne') {
+          let greetNe = 'नमस्ते';
+          if (hours < 12) greetNe = 'शुभ प्रभात';
+          else if (hours >= 18) greetNe = 'शुभ सन्ध्या';
+          titleEl.innerHTML = `${greetNe}, <br/><span class="italic text-sageDark dark:text-sage">शान्त वर्तमानमा विश्राम लिनुहोस्।</span>`;
+        } else {
+          let greeting = 'Namaste';
+          if (hours < 12) greeting = 'Subha Prabhat';
+          else if (hours >= 18) greeting = 'Shubha Sandhya';
+          titleEl.innerHTML = `${greeting}, <br/><span class="italic text-sageDark dark:text-sage">rest in quiet presence.</span>`;
+        }
+      }
+    }
+
+    /* -----------------------------------------------------------------------
+       CHANTS & 108 JAPA MALA COUNTER
+    ------------------------------------------------------------------------ */
+    function renderChantsSection() {
+      const pillsEl = document.getElementById('chant-selector-pills');
+      const refListEl = document.getElementById('chants-reference-list');
+      if (!pillsEl || !refListEl) return;
+
+      const activeChant = CHANTS_108.find(c => c.id === state.selectedChantId) || CHANTS_108[0];
+      const activeCopy = activeChant[state.lang];
+
+      pillsEl.innerHTML = CHANTS_108.map(c => {
+        const isSelected = c.id === activeChant.id;
+        return `
+          <button onclick="selectChant('${c.id}')" class="shrink-0 px-3 py-1.5 rounded-full text-[11.5px] font-medium transition-all ${
+            isSelected
+              ? 'bg-charcoal text-alabaster dark:bg-sage dark:text-white shadow-xs'
+              : 'bg-white/75 dark:bg-nightBg/75 text-charcoal/80 dark:text-[#ECEBE6]/80 border border-sand dark:border-nightBorder hover:border-sage'
+          }">
+            ${c.translit}
+          </button>
+        `;
+      }).join('');
+
+      document.getElementById('active-chant-translit').textContent = activeChant.translit;
+      document.getElementById('active-chant-guide-badge').textContent = activeCopy.tag;
+      document.getElementById('active-chant-devanagari').textContent = activeChant.devanagari;
+      document.getElementById('active-chant-meaning').textContent = activeCopy.meaning;
+      document.getElementById('active-chant-prompt').textContent = activeCopy.prompt;
+
+      refListEl.innerHTML = CHANTS_108.map(c => {
+        const copy = c[state.lang];
+        const isSelected = c.id === activeChant.id;
+        return `
+          <button onclick="selectChant('${c.id}')" class="w-full p-3 rounded-2xl text-left transition-all border ${
+            isSelected
+              ? 'bg-sage/15 border-sage/50 dark:bg-sage/15'
+              : 'bg-white/65 dark:bg-nightBg/65 border-sand dark:border-nightBorder hover:border-sage/50'
+          }">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[12.5px] font-semibold text-charcoal dark:text-[#F4F3EF]">${c.translit}</span>
+              <span class="font-nepali text-[14px] font-medium text-sageDark dark:text-sage">${c.devanagari}</span>
+            </div>
+            <p class="text-[11.5px] text-muted dark:text-[#9CA39F] mt-0.5 leading-snug">${copy.meaning}</p>
+          </button>
+        `;
+      }).join('');
+
+      updateMalaCounterUI();
+    }
+
+    function selectChant(chantId) {
+      state.selectedChantId = chantId;
+      renderChantsSection();
+    }
+
+    function toggleMalaSound() {
+      state.malaSoundEnabled = !state.malaSoundEnabled;
+      const btn = document.getElementById('mala-sound-btn');
+      if (btn) {
+        btn.textContent = state.malaSoundEnabled
+          ? (state.lang === 'en' ? '🔔 Bell On' : '🔔 घण्टी चालू')
+          : (state.lang === 'en' ? '🔕 Bell Off' : '🔕 घण्टी बन्द');
+      }
+    }
+
+    function toggleMalaHaptic() {
+      state.malaHapticEnabled = !state.malaHapticEnabled;
+      const btn = document.getElementById('mala-haptic-btn');
+      if (btn) {
+        btn.textContent = state.malaHapticEnabled
+          ? (state.lang === 'en' ? '〰️ Vibe On' : '〰️ कम्पन चालू')
+          : (state.lang === 'en' ? '〰️ Vibe Off' : '〰️ कम्पन बन्द');
+      }
+    }
+
+    function playMalaBeadChime(isQuarter = false, isFullMala = false) {
+      if (!state.malaSoundEnabled) return;
+      ensureAudioContext();
+      const ctx = state.audioCtx;
+      const now = ctx.currentTime;
+
+      if (isFullMala) {
+        strikeSingingBowl();
+        return;
+      }
+
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(isQuarter ? 528 : 396, now);
+
+      const peak = isQuarter ? 0.14 : 0.055;
+      const dur = isQuarter ? 1.4 : 0.35;
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.linearRampToValueAtTime(peak, now + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + dur + 0.05);
+    }
+
+    function triggerMalaHaptic(pattern) {
+      if (!state.malaHapticEnabled) return;
+      try {
+        if (navigator.vibrate) navigator.vibrate(pattern);
+      } catch (e) {}
+    }
+
+    function incrementMalaBead() {
+      if (state.malaCount < 107) {
+        state.malaCount += 1;
+        const isQuarter = state.malaCount % 27 === 0;
+        playMalaBeadChime(isQuarter, false);
+        triggerMalaHaptic(isQuarter ? [25, 40, 25] : 12);
+        updateMalaCounterUI(
+          state.lang === 'en'
+            ? (isQuarter ? `Quarter mala (${state.malaCount}/108) reached` : null)
+            : (isQuarter ? `चौथाई माला (${state.malaCount}/१०८) पूरा भयो` : null)
+        );
+      } else {
+        state.malaCount = 108;
+        state.malaRounds += 1;
+        state.mindfulMinutes += 1;
+        const streakEl = document.getElementById('streak-counter');
+        if (streakEl) streakEl.textContent = `${state.mindfulMinutes}m`;
+
+        playMalaBeadChime(false, true);
+        triggerMalaHaptic([40, 60, 40, 60, 80]);
+
+        const statusMsg = state.lang === 'en'
+          ? `108 Mala Complete! Round ${state.malaRounds} finished — tap bead to begin next round.`
+          : `१०८ माला पूरा भयो! ${state.malaRounds} फन्का सम्पन्न — अर्को फन्काको लागि दानामा ट्याप गर्नुहोस्।`;
+        updateMalaCounterUI(statusMsg, true);
+
+        setTimeout(() => {
+          if (state.malaCount === 108) {
+            state.malaCount = 0;
+            updateMalaCounterUI(
+              state.lang === 'en'
+                ? `Ready for Round ${state.malaRounds + 1} (0 / 108)`
+                : `अर्को फन्का (${state.malaRounds + 1}) को लागि तयार (० / १०८)`
+            );
+          }
+        }, 1800);
+      }
+    }
+
+    function undoMalaBead() {
+      if (state.malaCount > 0) {
+        state.malaCount -= 1;
+        updateMalaCounterUI();
+      }
+    }
+
+    function resetMalaCounter() {
+      state.malaCount = 0;
+      state.malaRounds = 0;
+      updateMalaCounterUI();
+    }
+
+    function updateMalaCounterUI(customStatus = null, celebrate = false) {
+      const countEl = document.getElementById('mala-count-display');
+      const ringEl = document.getElementById('mala-progress-ring');
+      const roundsEl = document.getElementById('mala-rounds-badge');
+      const statusEl = document.getElementById('mala-milestone-status');
+      const beadBtn = document.getElementById('mala-bead-btn');
+      if (!countEl || !ringEl || !roundsEl || !statusEl) return;
+
+      countEl.textContent = String(state.malaCount);
+      roundsEl.textContent = state.lang === 'en'
+        ? `${state.malaRounds} ${state.malaRounds === 1 ? 'Round' : 'Rounds'}`
+        : `${state.malaRounds} फन्का`;
+
+      const circumference = 2 * Math.PI * 52;
+      const progress = Math.min(1, Math.max(0, state.malaCount / 108));
+      ringEl.style.strokeDasharray = String(circumference);
+      ringEl.style.strokeDashoffset = String(circumference * (1 - progress));
+
+      [27, 54, 81, 108].forEach(m => {
+        const badge = document.getElementById(`q-milestone-${m}`);
+        if (!badge) return;
+        const reached = state.malaCount >= m || (m === 108 && state.malaRounds > 0);
+        badge.className = reached
+          ? 'py-1 rounded-lg bg-sage/25 text-sageDark dark:text-sage font-semibold transition-colors'
+          : 'py-1 rounded-lg bg-white/60 dark:bg-nightBg/60 text-muted transition-colors';
+      });
+
+      if (celebrate && beadBtn) {
+        beadBtn.classList.add('ring-4', 'ring-sage/40', 'rounded-full');
+        setTimeout(() => beadBtn.classList.remove('ring-4', 'ring-sage/40', 'rounded-full'), 1600);
+      }
+
+      if (customStatus) {
+        statusEl.textContent = customStatus;
+      } else {
+        statusEl.textContent = state.lang === 'en'
+          ? `${state.malaCount} of 108 beads chanted`
+          : `१०८ मध्ये ${state.malaCount} दाना जप भयो`;
+      }
+    }
+
+    /* -----------------------------------------------------------------------
+       DYNAMIC RENDERERS
+    ------------------------------------------------------------------------ */
+    function renderMeditationsList() {
+      const container = document.getElementById('meditations-library-list');
+      if (!container) return;
+      container.innerHTML = MEDITATIONS.map(m => {
+        const copy = m[state.lang];
+        return `
+          <button onclick="launchMeditationById('${m.id}')" class="w-full p-3.5 rounded-2xl bg-sandLight/75 dark:bg-nightCard border border-sand dark:border-nightBorder hover:border-sage flex items-center justify-between text-left transition-all">
+            <div class="flex items-center gap-3 min-w-0 pr-2">
+              <span class="w-10 h-10 rounded-2xl bg-sage/15 text-sageDark dark:text-sage flex items-center justify-center text-lg shrink-0">${m.icon}</span>
+              <div class="truncate">
+                <p class="text-[13.5px] font-medium text-charcoal dark:text-[#F4F3EF] truncate">${copy.title}</p>
+                <p class="text-[11.5px] text-muted dark:text-[#8E9691] truncate">${copy.sub}</p>
+              </div>
+            </div>
+            <span class="shrink-0 px-2.5 py-1 rounded-full bg-white/80 dark:bg-white/5 text-xs font-medium text-sageDark dark:text-sage">${m.minutes}m ▶</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function launchMeditationById(id) {
+      const m = MEDITATIONS.find(item => item.id === id) || MEDITATIONS[0];
+      const copy = m[state.lang];
+      openSessionPlayer(copy.title, copy.sub, m.minutes, m.sounds, copy.script);
+    }
+
+    function renderSoundChannels() {
+      const container = document.getElementById('sound-mixer-list');
+      if (!container) return;
+      container.innerHTML = SOUND_DEFINITIONS.map(s => {
+        const copy = s[state.lang];
+        const ch = state.channels[s.key];
+        const volPct = Math.round(ch.volume * 100);
+        return `
+          <div data-channel="${s.key}" class="sound-channel-card p-4 rounded-3xl bg-sandLight/75 dark:bg-nightCard border border-sand dark:border-nightBorder transition-all space-y-2.5">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-2xl bg-white dark:bg-white/5 flex items-center justify-center text-lg">${s.icon}</div>
+                <div>
+                  <h3 class="text-[14px] font-medium text-charcoal dark:text-[#F4F3EF]">${copy.name}</h3>
+                  <p class="text-[11.5px] text-muted dark:text-[#8E9691]">${copy.desc}</p>
+                </div>
+              </div>
+              <button onclick="toggleSound('${s.key}')" class="channel-toggle w-11 h-7 rounded-full bg-sand dark:bg-nightBorder p-1 transition-colors duration-300 flex items-center">
+                <span class="toggle-knob w-5 h-5 rounded-full bg-white shadow-sm transform transition-transform duration-300"></span>
+              </button>
+            </div>
+            <div class="flex items-center gap-3">
+              <input type="range" min="0" max="100" value="${volPct}" oninput="setSoundVolume('${s.key}', this.value)" class="kalm-slider w-full" aria-label="${copy.name} volume">
+              <span class="vol-label text-[11px] font-mono text-muted w-8 text-right">${volPct}%</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderSleepStories() {
+      const container = document.getElementById('sleep-stories-list');
+      if (!container) return;
+      container.innerHTML = SLEEP_STORIES.map(st => {
+        const copy = st[state.lang];
+        return `
+          <button onclick="launchSleepStory('${st.id}')" class="w-full p-3.5 rounded-2xl bg-sandLight/75 dark:bg-nightCard border border-sand dark:border-nightBorder hover:border-sage flex items-center justify-between text-left transition-all">
+            <div class="flex items-center gap-3 min-w-0 pr-2">
+              <span class="w-10 h-10 rounded-2xl bg-sage/15 flex items-center justify-center text-lg shrink-0">${st.icon}</span>
+              <div class="truncate">
+                <p class="text-[13.5px] font-medium text-charcoal dark:text-[#F4F3EF] truncate">${copy.title}</p>
+                <p class="text-[11.5px] text-muted dark:text-[#8E9691] truncate">${copy.sub}</p>
+              </div>
+            </div>
+            <span class="shrink-0 text-xs font-medium text-sageDark dark:text-sage">${st.minutes}m ▶</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function launchSleepStory(id) {
+      const st = SLEEP_STORIES.find(item => item.id === id) || SLEEP_STORIES[0];
+      const copy = st[state.lang];
+      setSleepTimer(st.minutes);
+      openSessionPlayer(copy.title, copy.sub, st.minutes, st.sounds, copy.script);
+    }
+
+    function activateSleepMix(soundKeys, fadeMinutes) {
+      stopAllSounds();
+      soundKeys.forEach(k => {
+        if (state.channels[k]) startSoundNode(k);
+      });
+      setSleepTimer(fadeMinutes);
+      syncSoundUI();
+    }
+
+    function filterLearnCategory(cat) {
+      state.learnFilter = cat;
+      document.querySelectorAll('.lcat-btn').forEach(btn => {
+        const active = btn.getAttribute('data-lcat') === cat;
+        btn.className = active
+          ? 'lcat-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-medium bg-charcoal text-white dark:bg-sage'
+          : 'lcat-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-medium bg-sandLight dark:bg-nightCard border border-sand dark:border-nightBorder';
+      });
+      renderLearnGuides();
+    }
+
+    function renderLearnGuides() {
+      const container = document.getElementById('learn-guides-list');
+      if (!container) return;
+      const filtered = state.learnFilter === 'all'
+        ? LEARN_GUIDES
+        : LEARN_GUIDES.filter(g => g.category === state.learnFilter);
+
+      container.innerHTML = filtered.map(g => {
+        const copy = g[state.lang];
+        return `
+          <div onclick="openLearnModal('${g.id}')" class="cursor-pointer p-4 rounded-3xl bg-sandLight/80 dark:bg-nightCard border border-sand dark:border-nightBorder hover:border-sage/60 transition-all space-y-1.5">
+            <div class="flex items-center justify-between">
+              <span class="text-[10.5px] uppercase tracking-[0.12em] text-sageDark dark:text-sage font-semibold">${copy.catLabel}</span>
+              <span class="text-[11px] text-muted">${g.readTime}</span>
+            </div>
+            <h3 class="font-serif text-[18px] leading-snug text-charcoal dark:text-[#F4F3EF]">${copy.title}</h3>
+            <p class="text-[12.5px] leading-relaxed text-muted dark:text-[#9CA39F]">${copy.summary}</p>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openLearnModal(id) {
+      const g = LEARN_GUIDES.find(item => item.id === id);
+      if (!g) return;
+      const copy = g[state.lang];
+      document.getElementById('learn-modal-badge').textContent = copy.catLabel;
+      document.getElementById('learn-modal-title').textContent = copy.title;
+      document.getElementById('learn-modal-body').textContent = copy.body;
+      document.getElementById('learn-modal-steps').innerHTML = copy.steps.replace(/\n/g, '<br/>');
+
+      const actionBtn = document.getElementById('learn-modal-action-btn');
+      actionBtn.textContent = copy.actionLabel;
+      actionBtn.onclick = () => {
+        closeLearnModal();
+        copy.action();
+      };
+
+      document.getElementById('learn-modal').classList.remove('hidden');
+    }
+
+    function closeLearnModal() {
+      document.getElementById('learn-modal').classList.add('hidden');
+    }
+
+    /* -----------------------------------------------------------------------
+       NAVIGATION, THEME & NEPALI WISDOM
+    ------------------------------------------------------------------------ */
+    function switchTab(tabName) {
+      state.activeTab = tabName;
+      ['home', 'himalaya', 'breathe', 'sounds', 'sleep', 'learn', 'alive', 'journal'].forEach(id => {
+        const el = document.getElementById(`view-${id}`);
+        if (el) el.classList.toggle('hidden', id !== tabName);
+      });
+
+      document.querySelectorAll('.nav-pill').forEach(btn => {
+        const isTarget = btn.getAttribute('data-tab') === tabName;
+        if (isTarget) {
+          btn.className = 'nav-pill shrink-0 py-1.5 px-3.5 rounded-full text-[12.5px] font-medium transition-all duration-200 bg-charcoal text-alabaster dark:bg-sage dark:text-white shadow-sm flex items-center gap-1.5';
+        } else {
+          btn.className = 'nav-pill shrink-0 py-1.5 px-3.5 rounded-full text-[12.5px] font-medium transition-all duration-200 text-muted dark:text-[#9CA39F] hover:text-charcoal dark:hover:text-white hover:bg-sandLight/70 dark:hover:bg-nightCard flex items-center gap-1.5';
+        }
+      });
+
+      document.getElementById('main-scroll').scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function toggleTheme() {
+      document.documentElement.classList.toggle('dark');
+    }
+
+    function toggleNepaliCalendarModal() {
+      document.getElementById('nepali-modal').classList.toggle('hidden');
+    }
+
+    function cycleNepaliWisdom() {
+      state.wisdomIndex = (state.wisdomIndex + 1) % NEPALI_WISDOM.length;
+      const item = NEPALI_WISDOM[state.wisdomIndex];
+      document.getElementById('wisdom-nepali').textContent = item.ne;
+      document.getElementById('wisdom-english').textContent = item.en;
+    }
+
+    function selectMood(mood, btnEl) {
+      document.querySelectorAll('.mood-btn').forEach(b => {
+        b.classList.remove('border-sage', 'bg-sage/15', 'dark:bg-sage/20', 'ring-1', 'ring-sage/40');
+      });
+      btnEl.classList.add('border-sage', 'bg-sage/15', 'dark:bg-sage/20', 'ring-1', 'ring-sage/40');
+
+      const feedback = document.getElementById('mood-feedback');
+      const tips = state.lang === 'en' ? {
+        Calm: 'Steady & present',
+        Anxious: 'Try 4-7-8 breath or 5-4-3-2-1',
+        Restless: 'Explore Alive somatic scan',
+        Tired: 'Sleep Sanctuary awaits',
+        Grounded: 'Rooted like the peaks'
+      } : {
+        Calm: 'शान्त र स्थिर',
+        Anxious: '४-७-८ श्वास अभ्यास गर्नुहोस्',
+        Restless: 'सचेत शरीर स्क्यान हेर्नुहोस्',
+        Tired: 'निद्रा आश्रयमा विश्राम लिनुहोस्',
+        Grounded: 'हिमाल झैं अटल'
+      };
+      feedback.textContent = tips[mood] || 'Noted gently';
+      feedback.classList.remove('opacity-0');
+    }
+
+    /* -----------------------------------------------------------------------
+       HIMALAYA SANCTUARY & SINGING BOWL SYNTHESIS
+    ------------------------------------------------------------------------ */
+    function setHimalayaSky(sky) {
+      const canvas = document.getElementById('himalaya-canvas');
+      const orb = document.getElementById('himalaya-orb');
+      const label = document.getElementById('sky-ambient-label');
+
+      document.querySelectorAll('.sky-btn').forEach(b => {
+        const active = b.getAttribute('data-sky') === sky;
+        b.className = active
+          ? 'sky-btn px-2.5 py-1 rounded-full text-[11px] font-medium bg-charcoal text-white dark:bg-sage transition-all'
+          : 'sky-btn px-2.5 py-1 rounded-full text-[11px] font-medium text-charcoal/75 dark:text-white/75 transition-all';
+      });
+
+      const presets = {
+        dawn: {
+          bg: 'from-[#E4D5CE] via-[#EFE3D5] to-[#D5DDD8] dark:from-[#2B2428] dark:via-[#262426] dark:to-[#1B2220]',
+          orb: 'right-10 top-12 w-12 h-12 rounded-full bg-amber-200/90 shadow-[0_0_35px_rgba(253,230,138,0.85)]',
+          text: 'Alpenglow'
+        },
+        noon: {
+          bg: 'from-[#CFE0E6] via-[#E5ECEA] to-[#D5DFD9] dark:from-[#1E2B30] dark:via-[#212928] dark:to-[#181F1D]',
+          orb: 'right-24 top-8 w-11 h-11 rounded-full bg-white/90 shadow-[0_0_40px_rgba(255,255,255,0.9)]',
+          text: 'Crisp Zenith'
+        },
+        dusk: {
+          bg: 'from-[#D9C7BE] via-[#E3D4C8] to-[#C8D0CC] dark:from-[#292024] dark:via-[#222024] dark:to-[#171B1A]',
+          orb: 'left-12 top-14 w-12 h-12 rounded-full bg-orange-300/85 shadow-[0_0_35px_rgba(253,186,116,0.8)]',
+          text: 'Golden Twilight'
+        },
+        night: {
+          bg: 'from-[#1C232B] via-[#22292E] to-[#171D1B] dark:from-[#12161B] dark:via-[#181E21] dark:to-[#121615]',
+          orb: 'right-12 top-10 w-9 h-9 rounded-full bg-slate-100/90 shadow-[0_0_25px_rgba(241,245,249,0.7)]',
+          text: 'Starlit Ridge'
+        }
+      };
+
+      const p = presets[sky];
+      canvas.className = `relative overflow-hidden rounded-[28px] h-52 p-5 flex flex-col justify-between border border-sage/25 transition-all duration-700 bg-gradient-to-b ${p.bg}`;
+      orb.className = `absolute transition-all duration-700 ${p.orb}`;
+      label.textContent = p.text;
+    }
+
+    function strikeSingingBowl() {
+      ensureAudioContext();
+      const ctx = state.audioCtx;
+      const now = ctx.currentTime;
+
+      const partials = [
+        { freq: 216, gain: 0.28, decay: 5.5 },
+        { freq: 432, gain: 0.16, decay: 4.5 },
+        { freq: 648, gain: 0.08, decay: 3.2 },
+        { freq: 1188, gain: 0.035, decay: 2.0 }
+      ];
+
+      partials.forEach(p => {
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(p.freq, now);
+
+        g.gain.setValueAtTime(0.0001, now);
+        g.gain.linearRampToValueAtTime(p.gain, now + 0.04);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + p.decay);
+
+        osc.connect(g);
+        g.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + p.decay + 0.1);
+      });
+
+      const rippleContainer = document.getElementById('bowl-ripple-container');
+      if (rippleContainer) {
+        const ring = document.createElement('span');
+        ring.className = 'absolute inset-0 rounded-full border-2 border-amber-300 animate-ripple';
+        rippleContainer.appendChild(ring);
+        setTimeout(() => ring.remove(), 2500);
+      }
+    }
+
+    function setIntervalBell(minutes, btnEl) {
+      clearInterval(state.intervalBellTimer);
+      state.intervalBellMinutes = minutes;
+
+      document.querySelectorAll('.bell-int-btn').forEach(b => {
+        b.className = 'bell-int-btn py-2 rounded-xl text-xs font-medium bg-white/70 dark:bg-nightBg border border-sand dark:border-nightBorder';
+      });
+      btnEl.className = 'bell-int-btn py-2 rounded-xl text-xs font-medium bg-charcoal text-white dark:bg-sage';
+
+      const statusEl = document.getElementById('interval-bell-status');
+      if (minutes === 0) {
+        statusEl.textContent = 'Off';
+      } else {
+        statusEl.textContent = `Every ${minutes}m`;
+        strikeSingingBowl();
+        state.intervalBellTimer = setInterval(() => {
+          strikeSingingBowl();
+        }, minutes * 60 * 1000);
+      }
+    }
+
+    /* -----------------------------------------------------------------------
+       ALIVE — SOMATIC GROUNDING & MICRO-RESETS
+    ------------------------------------------------------------------------ */
+    function selectBodyRegion(idx) {
+      state.somaticIndex = idx;
+      const item = SOMATIC_REGIONS[idx][state.lang];
+      document.getElementById('somatic-region-title').textContent = item.title;
+      document.getElementById('somatic-region-prompt').textContent = item.prompt;
+      document.getElementById('body-scan-progress').textContent = `${idx + 1} / ${SOMATIC_REGIONS.length}`;
+
+      document.querySelectorAll('.region-btn').forEach(btn => {
+        const active = Number(btn.getAttribute('data-region')) === idx;
+        btn.className = active
+          ? 'region-btn py-2 px-2.5 rounded-xl text-[12px] font-medium bg-charcoal text-white dark:bg-sage transition-all'
+          : 'region-btn py-2 px-2.5 rounded-xl text-[12px] font-medium bg-white/75 dark:bg-nightBg border border-sand dark:border-nightBorder transition-all';
+      });
+    }
+
+    function nextBodyRegion() {
+      const next = (state.somaticIndex + 1) % SOMATIC_REGIONS.length;
+      selectBodyRegion(next);
+    }
+
+    function toggleSensoryItem(btnEl) {
+      const circle = btnEl.querySelector('.check-circle');
+      const done = btnEl.classList.toggle('border-sage');
+      btnEl.classList.toggle('bg-sage/10', done);
+      if (done) {
+        circle.classList.add('bg-sage', 'text-white');
+        circle.classList.remove('text-transparent');
+      } else {
+        circle.classList.remove('bg-sage', 'text-white');
+        circle.classList.add('text-transparent');
+      }
+    }
+
+    function resetSensoryChecklist() {
+      document.querySelectorAll('.sensory-item').forEach(item => {
+        item.classList.remove('border-sage', 'bg-sage/10');
+        const circle = item.querySelector('.check-circle');
+        circle.classList.remove('bg-sage', 'text-white');
+        circle.classList.add('text-transparent');
+      });
+    }
+
+    function startMicroReset(title, desc) {
+      clearInterval(state.microResetTimer);
+      const banner = document.getElementById('micro-reset-banner');
+      document.getElementById('micro-reset-title').textContent = title;
+      document.getElementById('micro-reset-desc').textContent = desc;
+      banner.classList.remove('hidden');
+
+      let sec = title.includes('20-20-20') ? 20 : 60;
+      const timerEl = document.getElementById('micro-reset-timer');
+      timerEl.textContent = `00:${String(sec).padStart(2, '0')}`;
+
+      state.microResetTimer = setInterval(() => {
+        sec -= 1;
+        if (sec <= 0) {
+          clearInterval(state.microResetTimer);
+          timerEl.textContent = 'Complete ✓';
+          strikeSingingBowl();
+        } else {
+          timerEl.textContent = `00:${String(sec).padStart(2, '0')}`;
+        }
+      }, 1000);
+    }
+
+    /* -----------------------------------------------------------------------
+       GUIDED BREATHING ENGINE
+    ------------------------------------------------------------------------ */
+    function toggleBreathChimes() {
+      state.breathChimes = !state.breathChimes;
+      document.getElementById('breath-chime-toggle').innerHTML = state.breathChimes
+        ? '<span>🔔 Cues On</span>'
+        : '<span>🔕 Cues Off</span>';
+    }
+
+    function playSoftBreathCue(pitch = 396) {
+      if (!state.breathChimes) return;
+      ensureAudioContext();
+      const ctx = state.audioCtx;
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(pitch, now);
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.linearRampToValueAtTime(0.08, now + 0.03);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + 0.9);
+      osc.connect(g);
+      g.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 1);
+    }
+
+    function setBreathPattern(patternKey) {
+      state.breathPattern = patternKey;
+      document.querySelectorAll('.pattern-btn').forEach(btn => {
+        const active = btn.getAttribute('data-pattern') === patternKey;
+        if (active) {
+          btn.className = 'pattern-btn py-2 px-3 rounded-2xl text-[12px] font-medium bg-charcoal text-alabaster dark:bg-sage dark:text-white transition-all text-left';
+        } else {
+          btn.className = 'pattern-btn py-2 px-3 rounded-2xl text-[12px] font-medium bg-sandLight dark:bg-nightCard text-muted dark:text-[#9CA39F] border border-sand dark:border-nightBorder transition-all text-left';
+        }
+      });
+      if (state.breathRunning) {
+        stopBreathingLoop();
+        startBreathingLoop();
+      }
+    }
+
+    function toggleBreathing() {
+      if (state.breathRunning) stopBreathingLoop();
+      else startBreathingLoop();
+    }
+
+    function startBreathingLoop() {
+      state.breathRunning = true;
+      document.getElementById('breath-toggle-btn').textContent = state.lang === 'en' ? 'Pause' : 'रोक्नुहोस्';
+
+      const steps = BREATH_PATTERNS[state.breathPattern];
+      let stepIndex = 0;
+      let stepTimeLeft = steps[0].seconds;
+
+      const applyStep = (step) => {
+        const dur = `${step.seconds * 1000}ms`;
+        ['breath-halo', 'breath-ring', 'breath-core'].forEach(id => {
+          const el = document.getElementById(id);
+          el.style.transitionDuration = dur;
+          el.style.transform = `scale(${step.scale})`;
+        });
+        document.getElementById('breath-phase').textContent = state.lang === 'en' ? step.labelEn : step.labelNe;
+        document.getElementById('breath-subphase').textContent = state.lang === 'en' ? step.subEn : step.subNe;
+        document.getElementById('breath-counter').textContent = `${Math.ceil(stepTimeLeft)}s`;
+
+        const pitch = step.labelEn.includes('Inhale') ? 432 : step.labelEn.includes('Exhale') ? 324 : 384;
+        playSoftBreathCue(pitch);
+      };
+
+      applyStep(steps[0]);
+
+      state.breathTimerId = setInterval(() => {
+        stepTimeLeft -= 0.5;
+        if (stepTimeLeft <= 0) {
+          stepIndex = (stepIndex + 1) % steps.length;
+          if (stepIndex === 0) {
+            state.breathCycles += 1;
+            document.getElementById('breath-cycles').textContent = state.breathCycles;
+          }
+          stepTimeLeft = steps[stepIndex].seconds;
+          applyStep(steps[stepIndex]);
+        } else {
+          document.getElementById('breath-counter').textContent = `${Math.ceil(stepTimeLeft)}s`;
+        }
+      }, 500);
+
+      state.breathElapsedId = setInterval(() => {
+        state.breathElapsedSec += 1;
+        const m = String(Math.floor(state.breathElapsedSec / 60)).padStart(2, '0');
+        const s = String(state.breathElapsedSec % 60).padStart(2, '0');
+        document.getElementById('breath-elapsed').textContent = `${m}:${s}`;
+        if (state.breathElapsedSec % 60 === 0) {
+          state.mindfulMinutes += 1;
+          document.getElementById('streak-counter').textContent = `${state.mindfulMinutes}m`;
+        }
+      }, 1000);
+    }
+
+    function stopBreathingLoop() {
+      state.breathRunning = false;
+      clearInterval(state.breathTimerId);
+      clearInterval(state.breathElapsedId);
+      document.getElementById('breath-toggle-btn').textContent = state.lang === 'en' ? 'Resume' : 'पुनः सुरु';
+      document.getElementById('breath-phase').textContent = state.lang === 'en' ? 'Paused' : 'रोकिएको';
+    }
+
+    function resetBreathing() {
+      stopBreathingLoop();
+      state.breathCycles = 0;
+      state.breathElapsedSec = 0;
+      document.getElementById('breath-cycles').textContent = '0';
+      document.getElementById('breath-elapsed').textContent = '00:00';
+      document.getElementById('breath-toggle-btn').textContent = I18N[state.lang].breath_start;
+      document.getElementById('breath-phase').textContent = state.lang === 'en' ? 'Ready' : 'तयार';
+      document.getElementById('breath-subphase').textContent = state.lang === 'en' ? 'Select rhythm' : 'गति छान्नुहोस्';
+      document.getElementById('breath-counter').textContent = '--';
+
+      ['breath-halo', 'breath-ring', 'breath-core'].forEach(id => {
+        const el = document.getElementById(id);
+        el.style.transitionDuration = '600ms';
+        el.style.transform = 'scale(0.75)';
+      });
+    }
+
+    /* -----------------------------------------------------------------------
+       WEB AUDIO API 9-TRACK SYNTHESIZED SOUND & SLEEP ENGINE
+    ------------------------------------------------------------------------ */
+    function ensureAudioContext() {
+      if (!state.audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        state.audioCtx = new AudioContext();
+      }
+      if (state.audioCtx.state === 'suspended') {
+        state.audioCtx.resume();
+      }
+    }
+
+    function createNoiseBuffer(type) {
+      const ctx = state.audioCtx;
+      const bufferSize = ctx.sampleRate * 3;
+      const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+      const output = buffer.getChannelData(0);
+
+      if (type === 'pink') {
+        let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+        for (let i = 0; i < bufferSize; i++) {
+          const white = Math.random() * 2 - 1;
+          b0 = 0.99886 * b0 + white * 0.0555179;
+          b1 = 0.99332 * b1 + white * 0.0750759;
+          b2 = 0.96900 * b2 + white * 0.1538520;
+          b3 = 0.86650 * b3 + white * 0.3104856;
+          b4 = 0.55000 * b4 + white * 0.5329522;
+          b5 = -0.7616 * b5 - white * 0.0168980;
+          output[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.06;
+          b6 = white * 0.115926;
+        }
+      } else {
+        let lastOut = 0.0;
+        for (let i = 0; i < bufferSize; i++) {
+          const white = Math.random() * 2 - 1;
+          output[i] = (lastOut + (0.02 * white)) / 1.02;
+          lastOut = output[i];
+          output[i] *= 1.8;
+        }
+      }
+      return buffer;
+    }
+
+    function startSoundNode(key) {
+      ensureAudioContext();
+      const ctx = state.audioCtx;
+      const ch = state.channels[key];
+      if (!ch) return;
+
+      const masterGain = ctx.createGain();
+      masterGain.gain.setValueAtTime(0.001, ctx.currentTime);
+      masterGain.gain.exponentialRampToValueAtTime(Math.max(0.001, ch.volume * 0.45), ctx.currentTime + 0.8);
+      masterGain.connect(ctx.destination);
+
+      if (key === 'rain') {
+        const src = ctx.createBufferSource();
+        src.buffer = createNoiseBuffer('pink');
+        src.loop = true;
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.value = 1150;
+        src.connect(filter);
+        filter.connect(masterGain);
+        src.start();
+        ch.node = src;
+      } else if (key === 'wind') {
+        const src = ctx.createBufferSource();
+        src.buffer = createNoiseBuffer('brown');
+        src.loop = true;
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.value = 460;
+        filter.Q.value = 1.6;
+
+        const lfo = ctx.createOscillator();
+        lfo.frequency.value = 0.09;
+        const lfoGain = ctx.createGain();
+        lfoGain.gain.value = 240;
+        lfo.connect(lfoGain);
+        lfoGain.connect(filter.frequency);
+
+        src.connect(filter);
+        filter.connect(masterGain);
+        src.start();
+        lfo.start();
+        ch.node = { stop: () => { src.stop(); lfo.stop(); } };
+      } else if (key === 'bowl') {
+        const osc1 = ctx.createOscillator();
+        const osc2 = ctx.createOscillator();
+        osc1.type = 'sine';
+        osc2.type = 'sine';
+        osc1.frequency.value = 216;
+        osc2.frequency.value = 432;
+        const osc2Gain = ctx.createGain();
+        osc2Gain.gain.value = 0.35;
+        osc1.connect(masterGain);
+        osc2.connect(osc2Gain);
+        osc2Gain.connect(masterGain);
+        osc1.start();
+        osc2.start();
+        ch.node = { stop: () => { osc1.stop(); osc2.stop(); } };
+      } else if (key === 'stream') {
+        const src = ctx.createBufferSource();
+        src.buffer = createNoiseBuffer('pink');
+        src.loop = true;
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.value = 780;
+        filter.Q.value = 0.9;
+        src.connect(filter);
+        filter.connect(masterGain);
+        src.start();
+        ch.node = src;
+      } else if (key === 'hearth') {
+        const src = ctx.createBufferSource();
+        src.buffer = createNoiseBuffer('brown');
+        src.loop = true;
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.value = 280;
+        src.connect(filter);
+        filter.connect(masterGain);
+        src.start();
+        ch.node = src;
+      } else if (key === 'brown') {
+        const src = ctx.createBufferSource();
+        src.buffer = createNoiseBuffer('brown');
+        src.loop = true;
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.value = 180;
+        src.connect(filter);
+        filter.connect(masterGain);
+        src.start();
+        ch.node = src;
+      } else if (key === 'pink') {
+        const src = ctx.createBufferSource();
+        src.buffer = createNoiseBuffer('pink');
+        src.loop = true;
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.value = 650;
+        src.connect(filter);
+        filter.connect(masterGain);
+        src.start();
+        ch.node = src;
+      } else if (key === 'crickets') {
+        const carrier = ctx.createOscillator();
+        carrier.type = 'sine';
+        carrier.frequency.value = 3900;
+
+        const mod = ctx.createOscillator();
+        mod.type = 'sine';
+        mod.frequency.value = 2.6;
+
+        const ampGate = ctx.createGain();
+        ampGate.gain.value = 0;
+
+        const modScale = ctx.createGain();
+        modScale.gain.value = 0.08;
+
+        mod.connect(modScale);
+        modScale.connect(ampGate.gain);
+        carrier.connect(ampGate);
+        ampGate.connect(masterGain);
+
+        carrier.start();
+        mod.start();
+        ch.node = { stop: () => { carrier.stop(); mod.stop(); } };
+      } else if (key === 'delta') {
+        const oscL = ctx.createOscillator();
+        const oscR = ctx.createOscillator();
+        oscL.type = 'sine';
+        oscR.type = 'sine';
+        oscL.frequency.value = 108;
+        oscR.frequency.value = 110.5;
+        oscL.connect(masterGain);
+        oscR.connect(masterGain);
+        oscL.start();
+        oscR.start();
+        ch.node = { stop: () => { oscL.stop(); oscR.stop(); } };
+      }
+
+      ch.gain = masterGain;
+      ch.active = true;
+    }
+
+    function stopSoundNode(key) {
+      const ch = state.channels[key];
+      if (ch && ch.node && ch.gain && state.audioCtx) {
+        try {
+          ch.gain.gain.setTargetAtTime(0.0001, state.audioCtx.currentTime, 0.15);
+          const nodeRef = ch.node;
+          setTimeout(() => { try { nodeRef.stop(); } catch (e) {} }, 300);
+        } catch (e) {}
+      }
+      if (ch) {
+        ch.node = null;
+        ch.gain = null;
+        ch.active = false;
+      }
+    }
+
+    function toggleSound(key) {
+      if (state.channels[key].active) stopSoundNode(key);
+      else startSoundNode(key);
+      syncSoundUI();
+    }
+
+    function setSoundVolume(key, val) {
+      const normalized = Number(val) / 100;
+      const ch = state.channels[key];
+      ch.volume = normalized;
+      const card = document.querySelector(`[data-channel="${key}"]`);
+      if (card) card.querySelector('.vol-label').textContent = `${val}%`;
+      if (ch.active && ch.gain && state.audioCtx) {
+        ch.gain.gain.setTargetAtTime(Math.max(0.001, normalized * 0.45), state.audioCtx.currentTime, 0.08);
+      }
+    }
+
+    function stopAllSounds() {
+      Object.keys(state.channels).forEach(k => {
+        if (state.channels[k].active) stopSoundNode(k);
+      });
+      clearInterval(state.sleepIntervalId);
+      state.sleepRemainingSec = 0;
+      const sleepEl = document.getElementById('sleep-timer-remaining');
+      if (sleepEl) sleepEl.textContent = 'Off';
+      syncSoundUI();
+    }
+
+    function setSleepTimer(minutes) {
+      clearInterval(state.sleepIntervalId);
+      state.sleepRemainingSec = minutes * 60;
+      const label = document.getElementById('sleep-timer-remaining');
+
+      const updateSleepText = () => {
+        const m = Math.floor(state.sleepRemainingSec / 60);
+        const s = String(state.sleepRemainingSec % 60).padStart(2, '0');
+        if (label) label.textContent = `${m}:${s}`;
+      };
+      updateSleepText();
+
+      state.sleepIntervalId = setInterval(() => {
+        state.sleepRemainingSec -= 1;
+        if (state.sleepRemainingSec <= 0) {
+          stopAllSounds();
+        } else {
+          updateSleepText();
+        }
+      }, 1000);
+    }
+
+    function syncSoundUI() {
+      const activeKeys = Object.keys(state.channels).filter(k => state.channels[k].active);
+
+      document.querySelectorAll('.sound-channel-card').forEach(card => {
+        const key = card.getAttribute('data-channel');
+        const isActive = state.channels[key].active;
+        const toggleBtn = card.querySelector('.channel-toggle');
+        const knob = card.querySelector('.toggle-knob');
+        if (isActive) {
+          card.classList.add('border-sage/70');
+          toggleBtn.classList.remove('bg-sand', 'dark:bg-nightBorder');
+          toggleBtn.classList.add('bg-sage');
+          knob.classList.add('translate-x-4');
+        } else {
+          card.classList.remove('border-sage/70');
+          toggleBtn.classList.add('bg-sand', 'dark:bg-nightBorder');
+          toggleBtn.classList.remove('bg-sage');
+          knob.classList.remove('translate-x-4');
+        }
+      });
+
+      const navDot = document.getElementById('nav-sound-dot');
+      const miniPlayer = document.getElementById('mini-player');
+      const miniTitle = document.getElementById('mini-player-title');
+
+      if (activeKeys.length > 0) {
+        navDot.classList.remove('hidden');
+        miniPlayer.classList.remove('hidden');
+        const names = activeKeys.map(k => {
+          const def = SOUND_DEFINITIONS.find(s => s.key === k);
+          return def ? def[state.lang].name : k;
+        });
+        miniTitle.textContent = names.join(' + ');
+      } else {
+        navDot.classList.add('hidden');
+        miniPlayer.classList.add('hidden');
+      }
+    }
+
+    /* -----------------------------------------------------------------------
+       GUIDED SESSION & SLEEP STORY PLAYER MODAL
+    ------------------------------------------------------------------------ */
+    function openSessionPlayer(title, subtitle, minutes, soundKeys = [], scriptText = '') {
+      state.sessionTotalSec = minutes * 60;
+      state.sessionRemainingSec = minutes * 60;
+
+      document.getElementById('session-modal-title').textContent = title;
+      document.getElementById('session-modal-subtitle').textContent = subtitle;
+      document.getElementById('session-modal-script').textContent = scriptText || (
+        state.lang === 'en'
+          ? '“Allow the breath to move like high mountain wind—unhurried, cool, and clear.”'
+          : '“श्वासलाई उच्च हिमाली हावा जस्तै शान्त र सहज रूपमा चल्न दिनुहोस्।”'
+      );
+      updateSessionTimerUI();
+
+      const anyPlaying = Object.values(state.channels).some(c => c.active);
+      if (!anyPlaying && soundKeys.length > 0) {
+        soundKeys.forEach(k => {
+          if (state.channels[k]) startSoundNode(k);
+        });
+        syncSoundUI();
+      }
+
+      document.getElementById('session-modal').classList.remove('hidden');
+      startSessionCountdown();
+    }
+
+    function closeSessionPlayer() {
+      state.sessionPlaying = false;
+      clearInterval(state.sessionIntervalId);
+      document.getElementById('session-modal').classList.add('hidden');
+    }
+
+    function toggleSessionPlayback() {
+      if (state.sessionPlaying) {
+        state.sessionPlaying = false;
+        clearInterval(state.sessionIntervalId);
+        document.getElementById('session-pause-icon').classList.add('hidden');
+        document.getElementById('session-play-icon').classList.remove('hidden');
+        document.getElementById('session-state-label').textContent = state.lang === 'en' ? 'Paused' : 'रोकिएको';
+        document.getElementById('session-pulse-ring').classList.add('hidden');
+      } else {
+        startSessionCountdown();
+      }
+    }
+
+    function startSessionCountdown() {
+      state.sessionPlaying = true;
+      clearInterval(state.sessionIntervalId);
+      document.getElementById('session-pause-icon').classList.remove('hidden');
+      document.getElementById('session-play-icon').classList.add('hidden');
+      document.getElementById('session-state-label').textContent = state.lang === 'en' ? 'In stillness' : 'शान्तिमा';
+      document.getElementById('session-pulse-ring').classList.remove('hidden');
+
+      state.sessionIntervalId = setInterval(() => {
+        if (state.sessionRemainingSec > 0) {
+          state.sessionRemainingSec -= 1;
+          updateSessionTimerUI();
+          if (state.sessionRemainingSec % 60 === 0) {
+            state.mindfulMinutes += 1;
+            document.getElementById('streak-counter').textContent = `${state.mindfulMinutes}m`;
+          }
+        } else {
+          toggleSessionPlayback();
+          document.getElementById('session-state-label').textContent = state.lang === 'en' ? 'Session complete' : 'सत्र पूरा भयो';
+          strikeSingingBowl();
+        }
+      }, 1000);
+    }
+
+    function adjustSessionTime(deltaSec) {
+      state.sessionRemainingSec = Math.max(60, state.sessionRemainingSec + deltaSec);
+      if (state.sessionRemainingSec > state.sessionTotalSec) {
+        state.sessionTotalSec = state.sessionRemainingSec;
+      }
+      updateSessionTimerUI();
+    }
+
+    function updateSessionTimerUI() {
+      const m = String(Math.floor(state.sessionRemainingSec / 60)).padStart(2, '0');
+      const s = String(state.sessionRemainingSec % 60).padStart(2, '0');
+      document.getElementById('session-timer-display').textContent = `${m}:${s}`;
+      const pct = Math.min(100, Math.max(0, ((state.sessionTotalSec - state.sessionRemainingSec) / state.sessionTotalSec) * 100));
+      document.getElementById('session-progress-bar').style.width = `${pct}%`;
+    }
+
+    /* -----------------------------------------------------------------------
+       JOURNAL & LOCALSTORAGE PERSISTENCE
+    ------------------------------------------------------------------------ */
+    function loadJournalFromStorage() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          state.journalEntries = JSON.parse(raw);
+        }
+      } catch (e) {}
+
+      if (!state.journalEntries || state.journalEntries.length === 0) {
+        state.journalEntries = [
+          {
+            id: 1,
+            tag: '🌿 Calm',
+            text: 'Paused for five slow breaths watching the morning light. Noticed tension soften in my shoulders.',
+            date: 'Today, 8:15 AM'
+          },
+          {
+            id: 2,
+            tag: '⛰️ Grounded',
+            text: 'Listened to Himalayan wind and singing bowls before sleep. Woke up feeling clear.',
+            date: 'Yesterday'
+          }
+        ];
+      }
+      renderJournalEntries();
+    }
+
+    function cycleJournalPrompt() {
+      const list = JOURNAL_PROMPTS[state.lang];
+      state.promptIndex = (state.promptIndex + 1) % list.length;
+      document.getElementById('journal-prompt-text').textContent = list[state.promptIndex];
+    }
+
+    function saveJournalEntry() {
+      const input = document.getElementById('journal-input');
+      const tag = document.getElementById('journal-mood-tag').value;
+      const text = input.value.trim();
+      if (!text) return;
+
+      const now = new Date();
+      const timeStr = now.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+
+      state.journalEntries.unshift({
+        id: Date.now(),
+        tag,
+        text,
+        date: `Today, ${timeStr}`
+      });
+
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state.journalEntries));
+      } catch (e) {}
+
+      input.value = '';
+      renderJournalEntries();
+
+      const status = document.getElementById('journal-status');
+      status.classList.remove('opacity-0');
+      setTimeout(() => status.classList.add('opacity-0'), 2400);
+    }
+
+    function deleteJournalEntry(id) {
+      state.journalEntries = state.journalEntries.filter(e => e.id !== id);
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state.journalEntries));
+      } catch (e) {}
+      renderJournalEntries();
+    }
+
+    function renderJournalEntries() {
+      const container = document.getElementById('journal-entries-list');
+      const badge = document.getElementById('journal-count-badge');
+      if (badge) badge.textContent = `${state.journalEntries.length} ${state.journalEntries.length === 1 ? 'note' : 'notes'}`;
+
+      container.innerHTML = state.journalEntries.map(entry => `
+        <article class="p-4 rounded-2xl bg-sandLight/60 dark:bg-nightCard border border-sand dark:border-nightBorder space-y-2 group">
+          <div class="flex items-center justify-between">
+            <span class="px-2.5 py-0.5 rounded-full bg-white/80 dark:bg-white/5 text-[11px] font-medium text-charcoal dark:text-[#ECEBE6]">${escapeHTML(entry.tag)}</span>
+            <div class="flex items-center gap-2">
+              <span class="text-[11px] text-muted dark:text-[#8E9691]">${escapeHTML(entry.date)}</span>
+              <button onclick="deleteJournalEntry(${entry.id})" title="Delete note" class="text-[11px] text-muted/60 hover:text-red-500 transition-colors">✕</button>
+            </div>
+          </div>
+          <p class="text-[13.5px] leading-relaxed text-charcoal/90 dark:text-[#ECEBE6]/90">${escapeHTML(entry.text)}</p>
+        </article>
+      `).join('');
+    }
+
+    function escapeHTML(str) {
+      return str.replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+  </script>
+
+  <script>
+    // Download card, install button and offline cache
+    (() => {
+      const card = document.getElementById('get-app');
+      const native = !!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform());
+      const standalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone;
+      // inside the Android app, the Windows app or an installed web app there is nothing to download
+      const desktopApp = /Electron/i.test(navigator.userAgent);
+      if (card && (native || standalone || desktopApp)) card.style.display = 'none';
+      const btn = document.getElementById('dl-install');
+      let later = null;
+      window.addEventListener('beforeinstallprompt', e => {
+        e.preventDefault(); later = e;
+        if (btn) btn.style.display = 'block';
+      });
+      if (btn) btn.addEventListener('click', async () => {
+        if (!later) return;
+        later.prompt();
+        try { await later.userChoice; } catch (_) {}
+        later = null; btn.style.display = 'none';
+      });
+      window.addEventListener('appinstalled', () => { if (btn) btn.style.display = 'none'; });
+      if ('serviceWorker' in navigator && !native && /^https?:$/.test(location.protocol)) {
+        navigator.serviceWorker.register('sw.js').catch(() => {});
+      }
+    })();
+  </script>
+</body>
+</html>

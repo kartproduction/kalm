@@ -1,48 +1,48 @@
 # Kalm 🌿
 
-Offline meditation, breathing and sleep-sound app. All audio is generated on-device; no internet needed.
-Works as a web app (installable from the browser) and as an Android app. English and Nepali.
+Minimalist mindfulness and Himalayan sanctuary: breathe, meditate, listen to mountain sounds, sleep, learn and write a short journal. English and Nepali.
+Everything runs on your device.
+
+**Official source (the only one):** this repository, https://github.com/kartproduction/kalm, and the website https://kartproduction.github.io/kalm/. Copies elsewhere are not from Kart Production.
 
 ## Get it
 
-- **Web app:** `https://kartproduction.github.io/kalm/` (once GitHub Pages is on, see below).
-- **Android:** open **Releases → Kalm APK**, download `Kalm.apk` and install it (allow unknown sources). The release is replaced by every new build, so it is always the latest.
-  Daily reminders and background audio work in the Android app only.
+| Where | How |
+|---|---|
+| **Web** | https://kartproduction.github.io/kalm/ . Open it, then use **Install from this browser** (or your browser's install button) to add it like an app. |
+| **Android** | [Download Kalm.apk](https://github.com/kartproduction/kalm/releases/latest/download/Kalm.apk), open it and allow "install unknown apps" when asked. |
+| **Windows** | [Download Kalm-Windows.exe](https://github.com/kartproduction/kalm/releases/latest/download/Kalm-Windows.exe) and double-click it. Windows may say "unknown publisher": choose **More info**, then **Run anyway**. |
+
+The same two download buttons are on the app's Home screen (they hide themselves inside the apps).
 
 ## How it is built
 
-Every push to `main` runs **Actions → Build Kalm**. You can also run it by hand (**Run workflow**).
-It has two jobs:
+Every push to `main` runs **Actions → Build Kalm** (you can also run it by hand). It has three jobs:
 
-1. **web** publishes the app to GitHub Pages.
-2. **apk** builds the Android app with Capacitor and publishes `Kalm.apk` to Releases. It is also kept as the **Kalm-apk** artifact of the run. The version name is `1.0.<run number>`.
+1. **web** publishes the website to GitHub Pages.
+2. **apk** builds the Android app with Capacitor and publishes `Kalm.apk` to the **latest** release.
+3. **windows** builds the Windows app with Electron and adds `Kalm-Windows.exe` to the same release.
+
+During the build, `scripts/build-css.py` compiles the styles into `tailwind.css`, so the apps do not load the Tailwind development script. `scripts/localize.py` then downloads the fonts into the app, so the Android and Windows apps work without internet. If either step fails, the app still works online.
 
 One-time setup:
 
 - **Settings → Pages → Source: GitHub Actions.**
-- **Signed APK (recommended):** add these repository secrets (Settings → Secrets and variables → Actions): `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`.
-  Without them the workflow publishes a debug-signed APK. Android will not install an update over an app signed with a different key, so always keep using the same keystore once you start.
+- **Signed APK (recommended):** add the repository secrets `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD` and `KEY_ALIAS`. Without them the workflow publishes a debug-signed APK, and Android will not update an app over one signed with a different key.
 
 ## Files
 
 | File | What it is |
 |---|---|
-| `index.html`, `features.js`, `native.js`, `alive.js`, `himalaya.js`, `nepali.js` | The app |
+| `index.html` | The whole app |
 | `sw.js`, `manifest.webmanifest`, `icon.svg`, `icon-192.png`, `icon-512.png` | Offline cache and install-to-home-screen files |
-| `sounds/` | Your own recordings (see below) |
+| `sounds/` | Optional recordings (see `sounds/README.txt`) |
 | `assets/` | Source images for the Android launcher icon |
-| `capacitor.config.json`, `package.json`, `patch_android.py` | Android build settings |
+| `capacitor.config.json`, `package.json`, `patch_android.py` | Android build |
+| `desktop/` | Windows app (Electron) |
+| `scripts/build-css.py`, `scripts/localize.py` | Compile the styles and save the fonts for offline use |
 | `.github/workflows/build.yml` | The build |
-
-## Add your own sounds
-
-1. Put loops (1–2 MB each, `.mp3` or `.ogg`) in `sounds/`. Only use audio you have the right to use.
-2. List them in `sounds/list.json`, for example:
-   `[{"id":"rainreal","name":"Real rain","emoji":"🌧️","file":"rain-real.mp3"}]`
-3. Raise the version in `sw.js` (for example `kalm-v10` to `kalm-v11`).
-
-They appear in the Sleep mixer and in Meditate sounds, and work offline.
 
 ## When you change the app
 
-After editing any app file, raise the cache version at the top of `sw.js`. Otherwise people who already opened the web app may keep seeing the old files until the next visit.
+After editing `index.html` or any other app file, raise the cache version at the top of `sw.js` (for example `kalm-v12` to `kalm-v13`), so people who already opened the web app get the new files.
