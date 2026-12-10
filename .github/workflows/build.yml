@@ -15,7 +15,15 @@ jobs:
       url: ${{ steps.d.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
-      - run: mkdir www && cp index.html manifest.webmanifest icon.svg *.js *.png www/ && cp -r sounds www/ && ls -R www
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: mkdir www && cp index.html sw.js manifest.webmanifest icon.svg icon-192.png icon-512.png www/ && cp -r sounds www/
+      - name: Compile the styles (no Tailwind development script in the app)
+        run: python3 scripts/build-css.py www
+      - name: Keep the fonts inside the app (works offline)
+        run: python3 scripts/localize.py www
+      - run: ls -R www
       - uses: actions/upload-pages-artifact@v3
         with:
           path: www
@@ -33,7 +41,12 @@ jobs:
           distribution: temurin
           java-version: 17
       - run: npm install
-      - run: mkdir www && cp index.html manifest.webmanifest icon.svg *.js *.png www/ && cp -r sounds www/ && ls -R www
+      - run: mkdir www && cp index.html sw.js manifest.webmanifest icon.svg icon-192.png icon-512.png www/ && cp -r sounds www/
+      - name: Compile the styles (no Tailwind development script in the app)
+        run: python3 scripts/build-css.py www
+      - name: Keep the fonts inside the app (works offline)
+        run: python3 scripts/localize.py www
+      - run: ls -R www
       - run: npx cap add android
       - run: python3 patch_android.py
       - run: npx --yes @capacitor/assets generate --android --iconBackgroundColor '#16304d' --iconBackgroundColorDark '#16304d'
@@ -62,4 +75,39 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release delete latest --cleanup-tag -y || true
-          gh release create latest Kalm.apk --title "Kalm APK" --notes "Latest Android build"
+          gh release create latest Kalm.apk --title "Kalm APK" --notes "Latest builds: Kalm.apk (Android) and Kalm-Windows.exe (Windows)"
+  windows:
+    # runs after the APK job, because that job creates the "latest" release this file is added to
+    needs: apk
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Collect the app files
+        shell: bash
+        run: |
+          mkdir -p desktop/www
+          cp index.html manifest.webmanifest icon.svg icon-192.png icon-512.png desktop/www/
+          cp -r sounds desktop/www/
+          python scripts/build-css.py desktop/www
+          python scripts/localize.py desktop/www
+          cp icon-512.png desktop/icon.png
+      - name: Build the Windows app
+        working-directory: desktop
+        run: |
+          npm install
+          npx electron-builder --win portable --publish never
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Kalm-windows
+          path: desktop/dist/Kalm-Windows.exe
+      - name: Add the Windows app to the latest release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload latest desktop/dist/Kalm-Windows.exe --clobber
