@@ -132,6 +132,7 @@
     .demo-phone .demo-screen { aspect-ratio: 390 / 780; border-radius: 26px; }
     .demo-window .demo-screen { aspect-ratio: 1100 / 760; }
     html.preview #get-app { display: none !important; }
+    @media (min-width: 900px) { #app-update { column-span: all; } }
   </style>
 </head>
 <body class="bg-[#E5E3DC] dark:bg-[#0E100F] text-charcoal dark:text-[#ECEBE6] min-h-screen w-full transition-colors duration-500 selection:bg-sage/30">
@@ -357,6 +358,13 @@
               </div>
             </button>
           </div>
+        </div>
+
+        <!-- Update link: shown only inside the Android and Windows apps -->
+        <div id="app-update" style="display:none" class="space-y-2.5 pt-1">
+          <span data-i18n="upd_title" class="block text-xs font-medium text-muted dark:text-[#9CA39F]">Updates</span>
+          <a id="upd-link" href="https://kartproduction.github.io/kalm/#get-app" target="_blank" rel="noopener" data-i18n="upd_btn" class="block w-full py-3 rounded-2xl bg-charcoal text-alabaster dark:bg-sage dark:text-white text-[13px] font-semibold text-center hover:opacity-90 active:scale-95 transition-all">Check for updates</a>
+          <p data-i18n="upd_note" class="text-[11px] leading-relaxed text-muted dark:text-[#8E9691]">Opens the Kalm website. If something is new, download it from “Take Kalm with you” at the bottom of the page.</p>
         </div>
 
         <!-- Take Kalm with you: Android APK, Windows app, install from the browser -->
@@ -1045,6 +1053,9 @@
         dl_windows_sub: 'Download for PC',
         dl_install: 'Install from this browser',
         dl_hint: 'On iPhone/iPad: tap Share, then Add to Home Screen. On other browsers: open the browser menu and choose Install app or Add to Home Screen.',
+        upd_title: 'Updates',
+        upd_btn: 'Check for updates',
+        upd_note: 'Opens the Kalm website. If something is new, download it from “Take Kalm with you” at the bottom of the page.',
         demo_title: 'See Kalm in the apps',
         dl_note: 'Android: allow “install unknown apps” when asked. Windows may say “unknown publisher”: choose More info, then Run anyway.',
         him_title: 'Himalaya Sanctuary',
@@ -1157,6 +1168,9 @@
         dl_windows_sub: 'कम्प्युटरका लागि डाउनलोड',
         dl_install: 'यही ब्राउजरबाट इन्स्टल गर्नुहोस्',
         dl_hint: 'आईफोन/आईप्याडमा: Share थिचेर Add to Home Screen छान्नुहोस्। अन्य ब्राउजरमा: मेनु खोलेर Install app वा Add to Home Screen छान्नुहोस्।',
+        upd_title: 'अपडेट',
+        upd_btn: 'अपडेट जाँच गर्नुहोस्',
+        upd_note: 'Kalm को वेबसाइट खुल्छ। केही नयाँ भए पेजको तलको “Take Kalm with you” बाट डाउनलोड गर्नुहोस्।',
         demo_title: 'एपमा Kalm कस्तो देखिन्छ',
         dl_note: 'एन्ड्रोइड: सोधेमा “अज्ञात एप इन्स्टल” अनुमति दिनुहोस्। विन्डोजले “unknown publisher” भन्न सक्छ: More info थिचेर Run anyway छान्नुहोस्।',
         him_title: 'हिमालय आश्रय',
@@ -3034,6 +3048,11 @@
       // inside the Android app, the Windows app or an installed web app there is nothing to download
       const desktopApp = /Electron/i.test(navigator.userAgent);
       if (card && (native || standalone || desktopApp)) card.style.display = 'none';
+      // the Android and Windows apps get a link to the website instead
+      const upd = document.getElementById('app-update');
+      if (upd && (native || desktopApp)) upd.style.display = '';
+      // arriving from the apps with #get-app: scroll to the download card
+      if (card && location.hash === '#get-app') setTimeout(() => card.scrollIntoView({ behavior: 'smooth', block: 'start' }), 600);
       const btn = document.getElementById('dl-install');
       const hint = document.getElementById('dl-hint');
       let later = window.__kalmInstall || null;
