@@ -7,6 +7,7 @@
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" href="icon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="icon-192.png" />
+  <script>window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();window.__kalmInstall=e;});</script>
   <title>kalm — Minimalist Mindfulness & Himalayan Sanctuary</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -102,30 +103,41 @@
     .eq-bar:nth-child(2) { animation-delay: 0.25s; }
     .eq-bar:nth-child(3) { animation-delay: 0.5s; }
     .eq-bar:nth-child(4) { animation-delay: 0.15s; }
+
+    /* ---- Wide screens: website layout (phones keep the single column) ---- */
+    @media (min-width: 900px) {
+      #app-shell > header, #main-scroll { padding-left: max(24px, calc((100% - 1040px) / 2)); padding-right: max(24px, calc((100% - 1040px) / 2)); }
+      #app-shell > header nav { justify-content: safe center; }
+      #view-home, #view-himalaya, #view-sleep, #view-learn, #view-alive, #view-journal { columns: 2; column-gap: 24px; }
+      #view-home > *, #view-himalaya > *, #view-sleep > *, #view-learn > *, #view-alive > *, #view-journal > * { break-inside: avoid; margin: 0 0 22px !important; }
+      #view-home > :nth-child(-n+2), #view-himalaya > :first-child, #view-sleep > :first-child, #view-learn > :first-child,
+      #view-alive > :first-child, #view-journal > :first-child, #get-app { column-span: all; }
+      #get-app { padding-top: 12px; }
+      #sound-mixer-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+      #sound-mixer-list > * { margin: 0 !important; }
+      #view-breathe { max-width: 560px; margin-left: auto; margin-right: auto; }
+      #mini-player { left: 50%; right: auto; width: min(520px, calc(100% - 32px)); transform: translateX(-50%); }
+      #learn-modal > div, #nepali-modal > div { max-width: 520px; }
+      #session-modal { padding-left: max(24px, calc((100% - 560px) / 2)); padding-right: max(24px, calc((100% - 560px) / 2)); }
+    }
+
+    /* ---- "See it in the apps" previews (website only) ---- */
+    .demo-row { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: center; gap: 28px; }
+    .demo-phone { width: 236px; max-width: 100%; border: 8px solid #242725; border-radius: 34px; overflow: hidden; background: #242725; }
+    .demo-figure-window { flex: 1 1 420px; max-width: 700px; min-width: 0; }
+    .demo-window { border: 1px solid #3a3f3c; border-radius: 10px; overflow: hidden; }
+    .demo-bar { display: flex; justify-content: space-between; padding: 6px 12px; background: #242725; color: #ECEBE6; font-size: 11px; }
+    .demo-screen { position: relative; overflow: hidden; width: 100%; background: #F7F6F2; }
+    .demo-screen iframe { position: absolute; top: 0; left: 0; border: 0; transform-origin: 0 0; }
+    .demo-phone .demo-screen { aspect-ratio: 390 / 780; border-radius: 26px; }
+    .demo-window .demo-screen { aspect-ratio: 1100 / 760; }
+    html.preview #get-app { display: none !important; }
   </style>
 </head>
-<body class="bg-[#E5E3DC] dark:bg-[#0E100F] text-charcoal dark:text-[#ECEBE6] min-h-screen w-full flex items-center justify-center sm:p-4 md:p-6 transition-colors duration-500 selection:bg-sage/30">
+<body class="bg-[#E5E3DC] dark:bg-[#0E100F] text-charcoal dark:text-[#ECEBE6] min-h-screen w-full transition-colors duration-500 selection:bg-sage/30">
 
-  <!-- Desktop Ambient Backdrop -->
-  <div class="fixed inset-0 pointer-events-none overflow-hidden hidden sm:block">
-    <div class="absolute -top-24 -left-24 w-96 h-96 rounded-full bg-sage/15 blur-3xl"></div>
-    <div class="absolute -bottom-24 -right-24 w-[28rem] h-[28rem] rounded-full bg-[#D8D1C2]/40 dark:bg-sage/10 blur-3xl"></div>
-  </div>
-
-  <!-- Mobile Viewport Frame -->
-  <div id="app-shell" class="relative w-full h-[100dvh] sm:w-[416px] sm:h-[864px] sm:max-h-[93vh] bg-alabaster dark:bg-nightBg sm:rounded-[44px] sm:border-[8px] sm:border-[#242725] dark:sm:border-[#272B29] sm:shadow-device flex flex-col overflow-hidden transition-colors duration-500">
-
-    <!-- Status Bar (Desktop Preview Realism) -->
-    <div class="hidden sm:flex items-center justify-between px-7 pt-3 pb-1 text-[11px] font-medium text-charcoal/70 dark:text-[#ECEBE6]/60 select-none shrink-0">
-      <span id="status-clock">9:41</span>
-      <div class="w-20 h-4 bg-[#242725] rounded-full"></div>
-      <div class="flex items-center gap-1.5">
-        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3C7.46 3 3.34 4.78.29 7.67c-.18.18-.29.43-.29.71 0 .28.11.53.29.71l11 11c.39.39 1.02.39 1.41 0l11-11c.18-.18.29-.43.29-.71 0-.28-.11-.53-.29-.71C20.66 4.78 16.54 3 12 3z"/></svg>
-        <div class="w-5 h-2.5 border border-current rounded-[3px] p-[1px] flex items-center">
-          <div class="w-full h-full bg-current rounded-[1px]"></div>
-        </div>
-      </div>
-    </div>
+  <!-- App shell: fills the whole screen or window -->
+  <div id="app-shell" class="relative w-full h-[100dvh] bg-alabaster dark:bg-nightBg flex flex-col overflow-hidden transition-colors duration-500">
 
     <!-- =====================================================================
          STICKY HORIZONTAL TOP NAVIGATION BAR
@@ -366,8 +378,22 @@
               </div>
             </a>
           </div>
-          <button id="dl-install" type="button" style="display:none" data-i18n="dl_install" class="w-full py-3 rounded-2xl bg-charcoal text-alabaster dark:bg-sage dark:text-white text-[13px] font-semibold hover:opacity-90 active:scale-95 transition-all">Install from this browser</button>
+          <button id="dl-install" type="button" data-i18n="dl_install" class="w-full py-3 rounded-2xl bg-charcoal text-alabaster dark:bg-sage dark:text-white text-[13px] font-semibold hover:opacity-90 active:scale-95 transition-all">Install from this browser</button>
+          <p id="dl-hint" data-i18n="dl_hint" style="display:none" class="text-[11px] leading-relaxed text-muted dark:text-[#8E9691]"></p>
           <p data-i18n="dl_note" class="text-[11px] leading-relaxed text-muted dark:text-[#8E9691]">Android: allow “install unknown apps” when asked. Windows may say “unknown publisher”: choose More info, then Run anyway.</p>
+          <div id="app-demo" class="pt-4 space-y-3">
+            <span data-i18n="demo_title" class="block text-xs font-medium text-muted dark:text-[#9CA39F]">See Kalm in the apps</span>
+            <div class="demo-row">
+              <figure class="space-y-2 text-center">
+                <div class="demo-phone"><div class="demo-screen"><iframe data-w="390" data-h="780" title="Kalm on Android (preview)" tabindex="0"></iframe></div></div>
+                <figcaption data-i18n="dl_android" class="text-[12px] text-muted dark:text-[#8E9691]">Android app</figcaption>
+              </figure>
+              <figure class="demo-figure-window space-y-2 text-center">
+                <div class="demo-window"><div class="demo-bar"><span>Kalm</span><span aria-hidden="true">&#8211; &#9633; &#10005;</span></div><div class="demo-screen"><iframe data-w="1100" data-h="760" title="Kalm on Windows (preview)" tabindex="0"></iframe></div></div>
+                <figcaption data-i18n="dl_windows" class="text-[12px] text-muted dark:text-[#8E9691]">Windows app</figcaption>
+              </figure>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -856,7 +882,7 @@
           <a href="https://github.com/kartproduction/kalm" class="underline hover:text-charcoal dark:hover:text-[#F4F3EF]">Source</a>
           <a href="./privacy.html" class="underline hover:text-charcoal dark:hover:text-[#F4F3EF]">Privacy</a>
         </span>
-        <script>if (location.hostname === 'kartproduction.github.io') document.getElementById('web-links').hidden = false;</script>
+        <script>if (location.hostname === 'kartproduction.github.io' && !/[?&]preview/.test(location.search)) document.getElementById('web-links').hidden = false;</script>
       </footer>
     </main>
 
@@ -1018,6 +1044,8 @@
         dl_windows: 'Windows app',
         dl_windows_sub: 'Download for PC',
         dl_install: 'Install from this browser',
+        dl_hint: 'On iPhone/iPad: tap Share, then Add to Home Screen. On other browsers: open the browser menu and choose Install app or Add to Home Screen.',
+        demo_title: 'See Kalm in the apps',
         dl_note: 'Android: allow “install unknown apps” when asked. Windows may say “unknown publisher”: choose More info, then Run anyway.',
         him_title: 'Himalaya Sanctuary',
         him_sub: 'Altitude stillness & 7 guided meditations.',
@@ -1128,6 +1156,8 @@
         dl_windows: 'विन्डोज एप',
         dl_windows_sub: 'कम्प्युटरका लागि डाउनलोड',
         dl_install: 'यही ब्राउजरबाट इन्स्टल गर्नुहोस्',
+        dl_hint: 'आईफोन/आईप्याडमा: Share थिचेर Add to Home Screen छान्नुहोस्। अन्य ब्राउजरमा: मेनु खोलेर Install app वा Add to Home Screen छान्नुहोस्।',
+        demo_title: 'एपमा Kalm कस्तो देखिन्छ',
         dl_note: 'एन्ड्रोइड: सोधेमा “अज्ञात एप इन्स्टल” अनुमति दिनुहोस्। विन्डोजले “unknown publisher” भन्न सक्छ: More info थिचेर Run anyway छान्नुहोस्।',
         him_title: 'हिमालय आश्रय',
         him_sub: 'हिमाली शान्ति र ७ निर्देशित ध्यानहरू।',
@@ -2974,6 +3004,28 @@
   </script>
 
   <script>
+    // Phone and window previews
+    (() => {
+      if (/[?&]preview/.test(location.search)) { document.documentElement.classList.add('preview'); return; }
+      const demo = document.getElementById('app-demo');
+      if (!demo) return;
+      const frames = [...demo.querySelectorAll('iframe')];
+      if ('ResizeObserver' in window) {
+        const fit = new ResizeObserver(list => list.forEach(({ target }) => {
+          const f = target.querySelector('iframe');
+          f.style.width = f.dataset.w + 'px';
+          f.style.height = f.dataset.h + 'px';
+          f.style.transform = 'scale(' + target.clientWidth / f.dataset.w + ')';
+        }));
+        frames.forEach(f => fit.observe(f.parentElement));
+      }
+      const load = () => frames.forEach(f => { if (!f.src) f.src = 'index.html?preview'; });
+      if (!('IntersectionObserver' in window)) return load();
+      new IntersectionObserver((entries, o) => {
+        if (entries.some(e => e.isIntersecting)) { load(); o.disconnect(); }
+      }, { rootMargin: '300px' }).observe(demo);
+    })();
+
     // Download card, install button and offline cache
     (() => {
       const card = document.getElementById('get-app');
@@ -2983,18 +3035,16 @@
       const desktopApp = /Electron/i.test(navigator.userAgent);
       if (card && (native || standalone || desktopApp)) card.style.display = 'none';
       const btn = document.getElementById('dl-install');
-      let later = null;
-      window.addEventListener('beforeinstallprompt', e => {
-        e.preventDefault(); later = e;
-        if (btn) btn.style.display = 'block';
-      });
+      const hint = document.getElementById('dl-hint');
+      let later = window.__kalmInstall || null;
+      window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); later = e; });
       if (btn) btn.addEventListener('click', async () => {
-        if (!later) return;
+        if (!later) { if (hint) hint.style.display = 'block'; return; }
         later.prompt();
         try { await later.userChoice; } catch (_) {}
-        later = null; btn.style.display = 'none';
+        later = null; window.__kalmInstall = null;
       });
-      window.addEventListener('appinstalled', () => { if (btn) btn.style.display = 'none'; });
+      window.addEventListener('appinstalled', () => { if (btn) btn.style.display = 'none'; if (hint) hint.style.display = 'none'; });
       if ('serviceWorker' in navigator && !native && /^https?:$/.test(location.protocol)) {
         navigator.serviceWorker.register('sw.js').catch(() => {});
       }

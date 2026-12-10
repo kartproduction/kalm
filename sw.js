@@ -1,6 +1,6 @@
 // Kalm offline cache.
 // Whenever you change any app file, raise the version below (kalm-v13 -> kalm-v14) so phones fetch the new files.
-const C='kalm-v16',F=['./','index.html','privacy.html','manifest.webmanifest','icon.svg','icon-192.png','icon-512.png','sounds/list.json','tailwind.css','tailwind.js','fonts.css'];
+const C='kalm-v17',F=['./','index.html','privacy.html','manifest.webmanifest','icon.svg','icon-192.png','icon-512.png','sounds/list.json','tailwind.css','tailwind.js','fonts.css'];
 // The web version loads Tailwind and the fonts from the internet. Keep a copy after the first visit so it also works offline.
 const CDN=/^https:\/\/(cdn\.tailwindcss\.com|fonts\.googleapis\.com|fonts\.gstatic\.com)\//;
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>Promise.all(F.map(u=>c.add(u).catch(()=>{})))));self.skipWaiting()});
