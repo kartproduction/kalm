@@ -159,7 +159,7 @@
 
           <!-- Nepali / BS Date Pill -->
           <button onclick="toggleNepaliCalendarModal()" title="Nepali Bikram Sambat & Wisdom" class="hidden xs:inline-flex px-2.5 py-1.5 rounded-full bg-sandLight/90 dark:bg-nightCard border border-sand dark:border-nightBorder text-[11px] font-nepali font-medium text-charcoal/80 dark:text-[#ECEBE6]/85 hover:border-sage/50 transition-colors">
-            <span id="bs-date-pill">२०८३ मंसिर २४</span>
+            <span id="bs-date-pill"></span>
           </button>
 
           <!-- Mindful Minutes Streak Badge -->
@@ -943,13 +943,13 @@
         <div class="flex items-center justify-between">
           <div>
             <span class="text-[10.5px] uppercase tracking-[0.14em] text-sageDark dark:text-sage font-semibold">Bikram Sambat • नेपाली पात्रो</span>
-            <h3 class="font-nepali text-[20px] font-medium text-charcoal dark:text-[#F4F3EF]">२०८३ मंसिर २४, बुधबार</h3>
+            <h3 id="bs-date-title" class="font-nepali text-[20px] font-medium text-charcoal dark:text-[#F4F3EF]"></h3>
           </div>
           <button onclick="toggleNepaliCalendarModal()" class="w-8 h-8 rounded-full bg-sandLight dark:bg-nightBg flex items-center justify-center text-sm">✕</button>
         </div>
         <div class="p-3.5 rounded-2xl bg-sandLight/80 dark:bg-nightBg/80 space-y-1">
-          <p class="text-[12px] font-medium text-charcoal dark:text-[#ECEBE6]">Lunar Phase: Shukla Paksha (शुक्ल पक्ष)</p>
-          <p class="text-[12px] text-muted dark:text-[#9CA39F]">Auspicious for evening pranayama, intention setting, and quiet gratitude.</p>
+          <p id="lunar-title" class="text-[12px] font-medium text-charcoal dark:text-[#ECEBE6]"></p>
+          <p id="lunar-note" class="text-[12px] text-muted dark:text-[#9CA39F]"></p>
         </div>
         <div class="p-3.5 rounded-2xl bg-sage/15 border border-sage/30 space-y-1">
           <p class="font-nepali text-[14.5px] font-medium">“अल्पविराम नै जीवनको संगीत हो।”</p>
@@ -1795,8 +1795,162 @@
       syncSoundUI();
     }
 
+    // Bikram Sambat date from the Gregorian date (month lengths from Kalendar by Kasign, BS 2000 to 2088).
+    const BS_MONTHS = ['बैशाख', 'जेठ', 'असार', 'श्रावण', 'भाद्र', 'आश्विन', 'कार्तिक', 'मंसिर', 'पौष', 'माघ', 'फाल्गुन', 'चैत्र'];
+    const NP_WEEKDAYS = ['आइतबार', 'सोमबार', 'मङ्गलबार', 'बुधबार', 'बिहीबार', 'शुक्रबार', 'शनिबार'];
+    const BS_DATA = {
+      2000: [30,32,31,32,31,30,30,30,29,30,29,31],
+      2001: [31,31,32,31,31,31,30,29,30,29,30,30],
+      2002: [31,31,32,32,31,30,30,29,30,29,30,30],
+      2003: [31,32,31,32,31,30,30,30,29,29,30,31],
+      2004: [30,32,31,32,31,30,30,30,29,30,29,31],
+      2005: [31,31,32,31,31,31,30,29,30,29,30,30],
+      2006: [31,31,32,32,31,30,30,29,30,29,30,30],
+      2007: [31,32,31,32,31,30,30,30,29,29,30,31],
+      2008: [31,31,31,32,31,31,29,30,30,29,29,31],
+      2009: [31,31,32,31,31,31,30,29,30,29,30,30],
+      2010: [31,31,32,32,31,30,30,29,30,29,30,30],
+      2011: [31,32,31,32,31,30,30,30,29,29,30,31],
+      2012: [31,31,31,32,31,31,29,30,30,29,30,30],
+      2013: [31,31,32,31,31,31,30,29,30,29,30,30],
+      2014: [31,31,32,32,31,30,30,29,30,29,30,30],
+      2015: [31,32,31,32,31,30,30,30,29,29,30,31],
+      2016: [31,31,31,32,31,31,29,30,30,29,30,30],
+      2017: [31,31,32,31,31,31,30,29,30,29,30,30],
+      2018: [31,32,31,32,31,30,30,29,30,29,30,30],
+      2019: [31,32,31,32,31,30,30,30,29,30,29,31],
+      2020: [31,31,31,32,31,31,30,29,30,29,30,30],
+      2021: [31,31,32,31,31,31,30,29,30,29,30,30],
+      2022: [31,32,31,32,31,30,30,30,29,29,30,30],
+      2023: [31,32,31,32,31,30,30,30,29,30,29,31],
+      2024: [31,31,31,32,31,31,30,29,30,29,30,30],
+      2025: [31,31,32,31,31,31,30,29,30,29,30,30],
+      2026: [31,32,31,32,31,30,30,30,29,29,30,31],
+      2027: [30,32,31,32,31,30,30,30,29,30,29,31],
+      2028: [31,31,32,31,31,31,30,29,30,29,30,30],
+      2029: [31,31,32,31,32,30,30,29,30,29,30,30],
+      2030: [31,32,31,32,31,30,30,30,29,29,30,31],
+      2031: [30,32,31,32,31,30,30,30,29,30,29,31],
+      2032: [31,31,32,31,31,31,30,29,30,29,30,30],
+      2033: [31,31,32,32,31,30,30,29,30,29,30,30],
+      2034: [31,32,31,32,31,30,30,30,29,29,30,31],
+      2035: [30,32,31,32,31,31,29,30,30,29,29,31],
+      2036: [31,31,32,31,31,31,30,29,30,29,30,30],
+      2037: [31,31,32,32,31,30,30,29,30,29,30,30],
+      2038: [31,32,31,32,31,30,30,30,29,29,30,31],
+      2039: [31,31,31,32,31,31,29,30,30,29,30,30],
+      2040: [31,31,32,31,31,31,30,29,30,29,30,30],
+      2041: [31,31,32,32,31,30,30,29,30,29,30,30],
+      2042: [31,32,31,32,31,30,30,30,29,29,30,31],
+      2043: [31,31,31,32,31,31,29,30,30,29,30,30],
+      2044: [31,31,32,31,31,31,30,29,30,29,30,30],
+      2045: [31,32,31,32,31,30,30,29,30,29,30,30],
+      2046: [31,32,31,32,31,30,30,30,29,29,30,31],
+      2047: [31,31,31,32,31,31,30,29,30,29,30,30],
+      2048: [31,31,32,31,31,31,30,29,30,29,30,30],
+      2049: [31,32,31,32,31,30,30,30,29,29,30,30],
+      2050: [31,32,31,32,31,30,30,30,29,30,29,31],
+      2051: [31,31,31,32,31,31,30,29,30,29,30,30],
+      2052: [31,31,32,31,31,31,30,29,30,29,30,30],
+      2053: [31,32,31,32,31,30,30,30,29,29,30,30],
+      2054: [31,32,31,32,31,30,30,30,29,30,29,31],
+      2055: [31,31,32,31,31,31,30,29,30,29,30,30],
+      2056: [31,31,32,31,32,30,30,29,30,29,30,30],
+      2057: [31,32,31,32,31,30,30,30,29,29,30,31],
+      2058: [30,32,31,32,31,30,30,30,29,30,29,31],
+      2059: [31,31,32,31,31,31,30,29,30,29,30,30],
+      2060: [31,31,32,32,31,30,30,29,30,29,30,30],
+      2061: [31,32,31,32,31,30,30,30,29,29,30,31],
+      2062: [30,32,31,32,31,31,29,30,29,30,29,31],
+      2063: [31,31,32,31,31,31,30,29,30,29,30,30],
+      2064: [31,31,32,32,31,30,30,29,30,29,30,30],
+      2065: [31,32,31,32,31,30,30,30,29,29,30,31],
+      2066: [31,31,31,32,31,31,29,30,30,29,29,31],
+      2067: [31,31,32,31,31,31,30,29,30,29,30,30],
+      2068: [31,31,32,32,31,30,30,29,30,29,30,30],
+      2069: [31,32,31,32,31,30,30,30,29,29,30,31],
+      2070: [31,31,31,32,31,31,29,30,30,29,30,30],
+      2071: [31,31,32,31,31,31,30,29,30,29,30,30],
+      2072: [31,32,31,32,31,30,30,29,30,29,30,30],
+      2073: [31,32,31,32,31,30,30,30,29,29,30,31],
+      2074: [31,31,31,32,31,31,30,29,30,29,30,30],
+      2075: [31,31,32,31,31,31,30,29,30,29,30,30],
+      2076: [31,32,31,32,31,30,30,30,29,29,30,30],
+      2077: [31,32,31,32,31,30,30,30,29,30,29,31],
+      2078: [31,31,31,32,31,31,30,29,30,29,30,30],
+      2079: [31,31,32,31,31,31,30,29,30,29,30,30],
+      2080: [31,32,31,32,31,30,30,30,29,29,30,30],
+      2081: [31,31,32,32,31,30,30,30,29,30,30,30],
+      2082: [30,32,31,32,31,30,30,30,29,30,30,30],
+      2083: [31,31,32,31,31,31,30,29,30,29,30,30],
+      2084: [31,31,32,31,31,31,30,29,30,29,30,30],
+      2085: [31,32,31,32,30,31,30,30,29,30,30,30],
+      2086: [30,32,31,32,31,30,30,30,29,30,30,30],
+      2087: [31,31,32,31,31,31,30,30,29,30,30,30],
+      2088: [30,31,32,32,30,31,30,30,29,30,30,30]
+    };
+    function bsToday(now) {
+      let n = Math.round((Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) - Date.UTC(1943, 3, 14)) / 86400000);
+      if (n < 0) return null;
+      for (let y = 2000; y <= 2088; y++) {
+        for (let m = 0; m < 12; m++) {
+          if (n < BS_DATA[y][m]) {
+            const dig = '०१२३४५६७८९';
+            const np = v => String(v).replace(/\d/g, c => dig[c]);
+            return { short: np(y) + ' ' + BS_MONTHS[m] + ' ' + np(n + 1), weekday: NP_WEEKDAYS[now.getDay()] };
+          }
+          n -= BS_DATA[y][m];
+        }
+      }
+      return null;
+    }
+
+    // Lunar day (tithi) at about sunrise in Nepal. Approximate: it can differ by a day from a printed patro near a boundary.
+    const TITHI_NAMES = ['प्रतिपदा', 'द्वितीया', 'तृतीया', 'चतुर्थी', 'पञ्चमी', 'षष्ठी', 'सप्तमी', 'अष्टमी', 'नवमी', 'दशमी', 'एकादशी', 'द्वादशी', 'त्रयोदशी', 'चतुर्दशी'];
+    function lunarInfo(now) {
+      const rad = Math.PI / 180, sin = x => Math.sin(x * rad);
+      // 06:00 Nepal time (UTC+5:45) on the local calendar date = 00:15 UTC
+      const jd = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate(), 0, 15) / 86400000 + 2440587.5;
+      const T = (jd - 2451545) / 36525;
+      const M = 357.52911 + 35999.05029 * T;
+      const sun = 280.46646 + 36000.76983 * T + (1.914602 - 0.004817 * T) * sin(M) + 0.019993 * sin(2 * M) + 0.000289 * sin(3 * M);
+      const Lm = 218.3164477 + 481267.88123421 * T, D = 297.8501921 + 445267.1114034 * T;
+      const Mp = 134.9633964 + 477198.8675055 * T, F = 93.272095 + 483202.0175233 * T;
+      const moon = Lm + 6.288774 * sin(Mp) + 1.274027 * sin(2 * D - Mp) + 0.658314 * sin(2 * D) + 0.213618 * sin(2 * Mp)
+        - 0.185116 * sin(M) - 0.114332 * sin(2 * F) + 0.058793 * sin(2 * D - 2 * Mp) + 0.057066 * sin(2 * D - M - Mp)
+        + 0.053322 * sin(2 * D + Mp) + 0.045758 * sin(2 * D - M) - 0.040923 * sin(M - Mp) - 0.03472 * sin(D) - 0.030383 * sin(M + Mp);
+      const elong = (((moon - sun) % 360) + 360) % 360;
+      const n = Math.floor(elong / 12) + 1;           // 1..30
+      const shukla = n <= 15;
+      const t = shukla ? n : n - 15;                  // 1..15
+      const name = t === 15 ? (shukla ? 'पूर्णिमा' : 'औंसी') : TITHI_NAMES[t - 1];
+      return { n, shukla, t, name };
+    }
+    function lunarTexts(l) {
+      const paksha = l.shukla ? 'Shukla Paksha (शुक्ल पक्ष)' : 'Krishna Paksha (कृष्ण पक्ष)';
+      const icon = l.n === 15 ? '🌕 ' : l.n === 30 ? '🌑 ' : l.shukla ? '🌒 ' : '🌘 ';
+      let note;
+      if (l.n === 15) note = 'Full moon: a bright night for gratitude, breathwork, and releasing what is finished.';
+      else if (l.n === 30) note = 'New moon: a quiet night for rest, letting go, and setting a fresh intention.';
+      else if (l.t === 11) note = 'Ekadashi: a traditional day for lighter eating and extra stillness.';
+      else if (l.shukla) note = 'Growing light: a good time to set intentions and begin gentle practices.';
+      else note = 'Fading light: a good time for release, rest, and an early night.';
+      return { title: icon + 'Lunar Phase: ' + paksha + ' · ' + l.name, note };
+    }
+
     function updateClockAndGreeting() {
       const now = new Date();
+      const bs = bsToday(now);
+      const lt = lunarTexts(lunarInfo(now));
+      const lunarTitle = document.getElementById('lunar-title'), lunarNote = document.getElementById('lunar-note');
+      if (lunarTitle) lunarTitle.textContent = lt.title;
+      if (lunarNote) lunarNote.textContent = lt.note;
+      if (bs) {
+        const pill = document.getElementById('bs-date-pill');
+        if (pill) pill.textContent = bs.short;
+        const bsTitle = document.getElementById('bs-date-title');
+        if (bsTitle) bsTitle.textContent = bs.short + ', ' + bs.weekday;
+      }
       const hours = now.getHours();
       const mins = String(now.getMinutes()).padStart(2, '0');
       const displayHour = hours % 12 || 12;
@@ -1807,7 +1961,7 @@
       if (dateEl) {
         dateEl.textContent = state.lang === 'en'
           ? now.toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' })
-          : '२०८३ मंसिर २४ • बुधबार';
+          : (bs ? bs.short + ' • ' + bs.weekday : '');
       }
 
       const titleEl = document.getElementById('greeting-title');

@@ -3,6 +3,8 @@
 Minimalist mindfulness and Himalayan sanctuary: breathe, meditate, listen to mountain sounds, sleep, learn and write a short journal. English and Nepali.
 Everything runs on your device.
 
+The Home screen and the Nepali calendar pop-up show today's **Bikram Sambat date** and the **lunar day** (Shukla or Krishna Paksha and the tithi). Both are calculated on your device. The lunar day is approximate and can differ by a day from a printed patro.
+
 **Official source (the only one):** this repository, https://github.com/kartproduction/kalm, and the website https://kartproduction.github.io/kalm/. Copies elsewhere are not from Kart Production.
 
 ## Get it
@@ -46,3 +48,5 @@ One-time setup:
 ## When you change the app
 
 After editing `index.html` or any other app file, raise the cache version at the top of `sw.js` (for example `kalm-v12` to `kalm-v13`), so people who already opened the web app get the new files.
+
+The Bikram Sambat month lengths (BS 2000 to 2088, to April 2032) are in `BS_DATA` inside `index.html`. They come from the Kalendar by Kasign calendar data. After BS 2088 the date shows blank until more years are added.
