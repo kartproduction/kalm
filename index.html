@@ -884,7 +884,7 @@
       </section>
 
       <footer class="text-center text-[11px] text-muted dark:text-[#8E9691] pt-1 space-x-3">
-        <span>© <span class="yr">2026</span> Kart Production. All rights reserved.</span>
+        <span>© <span class="yr" data-start="2026">2026</span> Kart Production. All rights reserved.</span>
         <!-- Source and Privacy: website only, not in the Android or Windows apps -->
         <span id="web-links" class="space-x-3" hidden>
           <a href="https://github.com/kartproduction/kalm" class="underline hover:text-charcoal dark:hover:text-[#F4F3EF]">Source</a>
@@ -3222,6 +3222,12 @@
         navigator.serviceWorker.register('sw.js').catch(() => {});
       }
     })();
+  </script>
+  <script>
+    document.querySelectorAll('.yr[data-start]').forEach(function (el) {
+      var start = el.dataset.start, now = new Date().getFullYear();
+      el.textContent = start == now ? now : start + '–' + now;
+    });
   </script>
 </body>
 </html>
