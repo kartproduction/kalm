@@ -1793,6 +1793,7 @@
       renderChantsSection();
       updateClockAndGreeting();
       syncSoundUI();
+      if (state.breathRunning) document.getElementById('breath-toggle-btn').textContent = state.lang === 'en' ? 'Pause' : 'रोक्नुहोस्';
     }
 
     // Bikram Sambat date from the Gregorian date (month lengths from Kalendar by Kasign, BS 2000 to 2088).
@@ -2092,6 +2093,8 @@
     }
 
     function incrementMalaBead() {
+      // a tap right after finishing 108 starts the next round (it used to count the round twice)
+      if (state.malaCount >= 108) state.malaCount = 0;
       if (state.malaCount < 107) {
         state.malaCount += 1;
         const isQuarter = state.malaCount % 27 === 0;
@@ -2936,9 +2939,10 @@
         if (label) label.textContent = `${m}:${s}`;
       };
       updateSleepText();
+      const endsAt = Date.now() + minutes * 60 * 1000;
 
       state.sleepIntervalId = setInterval(() => {
-        state.sleepRemainingSec -= 1;
+        state.sleepRemainingSec = Math.round((endsAt - Date.now()) / 1000);
         if (state.sleepRemainingSec <= 0) {
           stopAllSounds();
         } else {
@@ -3084,7 +3088,10 @@
         }
       } catch (e) {}
 
-      if (!state.journalEntries || state.journalEntries.length === 0) {
+      let hasSaved = false;
+      try { hasSaved = localStorage.getItem(STORAGE_KEY) !== null; } catch (e) {}
+      // sample notes only on the very first visit, so deleted notes stay deleted
+      if (!hasSaved) {
         state.journalEntries = [
           {
             id: 1,
@@ -3122,7 +3129,7 @@
         id: Date.now(),
         tag,
         text,
-        date: `Today, ${timeStr}`
+        date: now.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) + ', ' + timeStr
       });
 
       try {
