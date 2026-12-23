@@ -18,7 +18,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - run: mkdir www && cp index.html privacy.html sw.js manifest.webmanifest icon.svg icon-192.png icon-512.png www/ && cp -r sounds www/
+      - run: mkdir www && cp index.html privacy.html features.js sw.js manifest.webmanifest icon.svg icon-192.png icon-512.png www/ && cp -r sounds voice www/
       - name: Compile the styles (no Tailwind development script in the app)
         run: python3 scripts/build-css.py www
       - name: Keep the fonts inside the app (works offline)
@@ -41,7 +41,7 @@ jobs:
           distribution: temurin
           java-version: 17
       - run: npm install
-      - run: mkdir www && cp index.html sw.js manifest.webmanifest icon.svg icon-192.png icon-512.png www/ && cp -r sounds www/
+      - run: mkdir www && cp index.html features.js sw.js manifest.webmanifest icon.svg icon-192.png icon-512.png www/ && cp -r sounds voice www/
       - name: Compile the styles (no Tailwind development script in the app)
         run: python3 scripts/build-css.py www
       - name: Keep the fonts inside the app (works offline)
@@ -74,8 +74,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release delete latest --cleanup-tag -y || true
-          gh release create latest Kalm.apk --title "Kalm APK" --notes "Latest builds: Kalm.apk (Android) and Kalm-Windows.exe (Windows)"
+          # keep the old release (and its Windows app) online while the new files are uploaded
+          gh release view latest >/dev/null 2>&1 || gh release create latest --title "Kalm APK" --notes "Latest builds: Kalm.apk (Android) and Kalm-Windows.exe (Windows)"
+          gh release upload latest Kalm.apk --clobber
   windows:
     # runs after the APK job, because that job creates the "latest" release this file is added to
     needs: apk
@@ -92,8 +93,8 @@ jobs:
         shell: bash
         run: |
           mkdir -p desktop/www
-          cp index.html manifest.webmanifest icon.svg icon-192.png icon-512.png desktop/www/
-          cp -r sounds desktop/www/
+          cp index.html features.js manifest.webmanifest icon.svg icon-192.png icon-512.png desktop/www/
+          cp -r sounds voice desktop/www/
           python scripts/build-css.py desktop/www
           python scripts/localize.py desktop/www
           cp icon-512.png desktop/icon.png
