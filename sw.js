@@ -1,6 +1,8 @@
 // Kalm offline cache.
 // Whenever you change any app file, raise the version below (kalm-v13 -> kalm-v14) so phones fetch the new files.
-const C='kalm-v20',F=['./','index.html','privacy.html','manifest.webmanifest','icon.svg','icon-192.png','icon-512.png','sounds/list.json','tailwind.css','tailwind.js','fonts.css'];
+const C='kalm-v22',F=['./','index.html','privacy.html','manifest.webmanifest','icon.svg','icon-192.png','icon-512.png','sounds/list.json','tailwind.css','tailwind.js','fonts.css','features.js',
+  // voice clips, so guidance works offline
+  ...['en','ne'].flatMap(l=>['annapurna','end_med','end_story','evening','hold','in','in_left','in_right','kathmandu','lanterns','lumbini','mid1','mid2','mid3','mustang','namche','out','out_left','out_right','phewa','pokhara','sagarmatha'].map(n=>`voice/${l}/${n}.mp3`))];
 // The web version loads Tailwind and the fonts from the internet. Keep a copy after the first visit so it also works offline.
 const CDN=/^https:\/\/(cdn\.tailwindcss\.com|fonts\.googleapis\.com|fonts\.gstatic\.com)\//;
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(async c=>{
@@ -12,7 +14,7 @@ self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(async c=>{
     await Promise.all(files.map(u=>c.add(u).catch(()=>{})));
   }
 }));self.skipWaiting()});
-self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>clients.claim())));
+self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('kalm-')&&x!==C).map(x=>caches.delete(x)))).then(()=>clients.claim())));
 self.addEventListener('fetch',e=>{
   const r=e.request;
   if(r.method!=='GET')return;

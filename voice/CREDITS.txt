@@ -1,0 +1,6 @@
+Voice guidance is AI generated (no real person recorded these lines).
+
+English: Kokoro-82M v0.19, voice "af_sarah". Apache License 2.0.
+Nepali: Piper voice ne_NP-google-medium, speaker 5. Training data: OpenSLR 43
+(https://www.openslr.org/43/), CC BY-SA 4.0. The model was fine-tuned from the
+Piper en_US lessac voice.

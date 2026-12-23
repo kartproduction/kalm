@@ -45,7 +45,7 @@ def build(folder, run=run_cli):
         # settings file: the same settings as in the page, plus where to look for class names
         open(os.path.join(work, 'tailwind.config.js'), 'w', encoding='utf-8').write(
             'const cfg = ' + cfg.group(1) + ';\n'
-            'cfg.content = [' + repr(path.replace('\\', '/')) + '];\n'
+            'cfg.content = ' + repr([p.replace('\\', '/') for p in (path, os.path.join(folder, 'features.js')) if os.path.exists(p)]) + ';\n'
             'module.exports = cfg;\n')
         open(os.path.join(work, 'input.css'), 'w').write('@tailwind base;\n@tailwind components;\n@tailwind utilities;\n')
         out = os.path.join(work, 'tailwind.css')

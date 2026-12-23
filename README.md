@@ -38,12 +38,18 @@ One-time setup:
 |---|---|
 | `index.html` | The whole app |
 | `sw.js`, `manifest.webmanifest`, `icon.svg`, `icon-192.png`, `icon-512.png` | Offline cache and install-to-home-screen files |
+| `features.js` | History, backup, mixes, reminder, keep-awake, background play, voice, festivals |
+| `voice/` | AI voice guidance in English and Nepali (see `voice/CREDITS.txt`) |
 | `sounds/` | Optional recordings (see `sounds/README.txt`) |
 | `assets/` | Source images for the Android launcher icon |
 | `capacitor.config.json`, `package.json`, `patch_android.py` | Android build |
 | `desktop/` | Windows app (Electron) |
 | `scripts/build-css.py`, `scripts/localize.py` | Compile the styles and save the fonts for offline use |
 | `.github/workflows/build.yml` | The build |
+
+## Festival dates
+
+The list is `FESTIVALS` in `features.js`. Dates marked `true` are expected dates: check them when the official BS 2084 calendar is published, and add new ones before November 2027.
 
 ## When you change the app
 
